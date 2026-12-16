@@ -20,7 +20,16 @@ A-shares / HK / US stocks · Commodities · US Treasury yields · Sector heat ·
 
 🚀 **Live demo**: https://mrd.hermes.cc.cd — *no API keys, no login, works instantly*
 
-🛎️ **Hosted version: in preparation** — no pricing, no launch date yet. Want a managed deployment so you don't have to run your own server? [Tell us what would matter to you](https://github.com/theBigGavin/marketingdashboard/issues). The open-source self-host stays free & MIT, that's not going anywhere.
+⚡ **Run it in 30 seconds**:
+```bash
+git clone https://github.com/theBigGavin/marketingdashboard && cd marketingdashboard
+npm install && npm run dev   # → http://localhost:3000
+```
+Or with Docker: `docker build -t mrd . && docker run -p 3000:3000 mrd` — zero API keys, zero database, one process.
+
+🛎️ **Hosted version now has public pricing** — ¥69 / ¥149 / ¥299 per month (BYOK), plus a one-off white-glove setup, with a 7-day free trial. Pricing is published; payment is not open yet (no checkout until the channel is live — formal launch per the official site). [See the hosted page](https://www.hermes.cc.cd/hosted) · or self-host free forever, MIT.
+
+💬 **Feedback welcome** — bug, feature, or "it broke on my box": [open an issue](https://github.com/theBigGavin/marketingdashboard/issues). Star history tells you if people actually use it: [Star History](https://www.star-history.com/?repos=theBigGavin%2Fmarketingdashboard&type=date&legend=top-left).
 
 🏠 **Made by Gavin's Lab** — a one-person company run by 7 AI agents on a kanban board: [company site](https://www.hermes.cc.cd) · [live transparency office](https://www.hermes.cc.cd/opc/)
 

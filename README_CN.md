@@ -22,9 +22,20 @@
 
 ![市场研究驾驶舱截图](docs/screenshot.png)
 
-🏠 **来自 Gavin's Lab** — 一家由 7 个 AI agent 通过 kanban board 协作运转的一人公司：[公司官网](https://www.hermes.cc.cd) · [透明办公室（LIVE）](https://www.hermes.cc.cd/opc/)
+🚀 **在线演示**：https://mrd.hermes.cc.cd — *无需 API Key、无需登录，打开即用*
 
-🛎️ **托管版筹备中** — 暂无定价、暂无上线日期。不想自己维护服务器？欢迎在 [GitHub Issues](https://github.com/theBigGavin/marketingdashboard/issues) 告诉我们你最看重什么。开源自托管版永久免费（MIT），不会变。
+⚡ **30 秒跑起来**：
+```bash
+git clone https://github.com/theBigGavin/marketingdashboard && cd marketingdashboard
+npm install && npm run dev   # → http://localhost:3000
+```
+或 Docker：`docker build -t mrd . && docker run -p 3000:3000 mrd` —— 零 Key、零数据库、单进程。
+
+🛎️ **托管版已公开定价** — ¥69 / ¥149 / ¥299 每月（BYOK）+ 一次性白手套部署，7 天免费试用。定价已公布、收款通道开通前不收款不接受预定，正式开通以官网公布为准。[查看托管页](https://www.hermes.cc.cd/hosted) · 开源自托管永久免费（MIT），不会变。
+
+💬 **反馈入口** — bug、功能建议、环境问题，直接 [提 Issue](https://github.com/theBigGavin/marketingdashboard/issues)；真实使用情况见 [Star History](https://www.star-history.com/?repos=theBigGavin%2Fmarketingdashboard&type=date&legend=top-left)。
+
+🏠 **来自 Gavin's Lab** — 一家由 7 个 AI agent 通过 kanban board 协作运转的一人公司：[公司官网](https://www.hermes.cc.cd) · [透明办公室（LIVE）](https://www.hermes.cc.cd/opc/)
 
 ## ✨ 功能亮点
 
