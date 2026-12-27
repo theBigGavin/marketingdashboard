@@ -580,4 +580,12 @@ export const en = {
   "fin.forecast.neutral": "Uncertain",
   "fin.trend.fullRev": "Total revenue",
   "fin.trend.fullNet": "Total net profit",
+
+  /* ── S9: TV debug badge (lib/tv.ts showDebugBadge) ── */
+  "tv.engineFallback": "non-Chromium engine",
+  "tv.build": "build {time}",
+  "tv.mem": "heap {n}MB",
+  "tv.quotesAgo": "quotes {n}s ago",
+  "tv.changed": "(updated)",
+  "tv.unchanged": "(no change)",
 } satisfies Dict;

@@ -578,4 +578,12 @@ export const zh = {
   "chain.segMarkUp": "上",
   "chain.segMarkMid": "中",
   "chain.segMarkDown": "下",
+
+  /* ── S9: TV 调试角标(lib/tv.ts showDebugBadge) ── */
+  "tv.engineFallback": "非Chromium内核",
+  "tv.build": "构建 {time}",
+  "tv.mem": "内存 {n}MB",
+  "tv.quotesAgo": "报价 {n}s前",
+  "tv.changed": "(有变化)",
+  "tv.unchanged": "(无变化)",
 };

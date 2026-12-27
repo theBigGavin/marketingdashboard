@@ -140,6 +140,9 @@ const NAMES: Record<string, string> = {
   鱼跃医疗: "Yuwell Medical",
   汤臣倍健: "By-Health",
 
+  /* ── 财报看板默认公司(fin/FinContext.ts DEFAULT_COMPANY) ── */
+  贵州茅台: "Kweichow Moutai",
+
   /* ── OpenRouter 厂商名(上游 API 返回中文名的厂商, en 模式图例可读) ── */
   腾讯: "Tencent",
   小米: "Xiaomi",
