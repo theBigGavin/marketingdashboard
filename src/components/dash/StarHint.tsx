@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Star, X } from "lucide-react";
 import { isTv } from "@/lib/tv";
 import { loadJson, saveJson } from "@/lib/storage";
+import { useI18n } from "@/i18n";
 
 const HINT_KEY = "mrd_star_hint";
 
@@ -11,6 +12,7 @@ const HINT_KEY = "mrd_star_hint";
  * - localStorage 记忆: 点过/关过不再显示
  */
 export function StarHint({ githubUrl }: { githubUrl: string }) {
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export function StarHint({ githubUrl }: { githubUrl: string }) {
     <div className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-xl border border-db-border/60 bg-db-elevated/95 px-4 py-3 shadow-xl shadow-black/40 backdrop-blur">
       <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400" />
       <p className="text-subtitle leading-snug text-db-primary">
-        觉得不错？去 GitHub 点个 <span className="font-bold text-amber-300">Star</span> 支持一下 ⭐
+        {t("star.hintA")} <span className="font-bold text-amber-300">{t("star.hintStar")}</span> {t("star.support")}
       </p>
       <a
         href={githubUrl}
@@ -41,12 +43,12 @@ export function StarHint({ githubUrl }: { githubUrl: string }) {
         onClick={dismiss}
         className="rounded-md border border-cyan-500/50 bg-cyan-500/10 px-2.5 py-1 text-panel-title font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/20"
       >
-        去 Star
+        {t("star.go")}
       </a>
       <button
         onClick={dismiss}
-        title="关闭"
-        aria-label="关闭"
+        title={t("common.close")}
+        aria-label={t("common.close")}
         className="flex h-5 w-5 items-center justify-center rounded text-db-muted transition-colors hover:text-db-secondary"
       >
         <X size={14} />

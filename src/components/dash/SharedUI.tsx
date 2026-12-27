@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useI18n } from "@/i18n";
 
 export interface TabDef<T extends string | number = string> {
   key: T;
@@ -65,13 +66,15 @@ export function AsyncContent({
   skeletonRows?: number;
   children: ReactNode;
 }) {
+  // chrome 三态文案走字典; 面板传入的 emptyMessage 本身已是 t() 结果(见各面板)
+  const { t } = useI18n();
   if (loading) {
     return (
       <div className="flex h-full flex-col gap-[6px] p-2">
         {Array.from({ length: skeletonRows }, (_, i) => (
           <div key={i} className="h-3 shrink-0 rounded bg-db-subtle/40" style={{ width: `${88 - (i % 3) * 12}%` }} />
         ))}
-        <div className="mt-auto pt-1 text-center text-body text-db-faint">数据加载中…</div>
+        <div className="mt-auto pt-1 text-center text-body text-db-faint">{t("common.dataLoading")}</div>
       </div>
     );
   }
@@ -80,7 +83,7 @@ export function AsyncContent({
     return (
       <div className="flex h-full items-center justify-center text-body">
         <button className="h-full w-full text-db-muted transition-colors hover:text-db-secondary" onClick={onRetry}>
-          数据获取失败，点击重试{error ? `(${error})` : ""}
+          {t("common.retry")}{error ? `(${error})` : ""}
         </button>
       </div>
     );
@@ -89,7 +92,7 @@ export function AsyncContent({
   if (empty) {
     return (
       <div className="flex h-full items-center justify-center text-body text-db-faint">
-        {emptyMessage || "暂无数据"}
+        {emptyMessage || t("common.noData")}
       </div>
     );
   }

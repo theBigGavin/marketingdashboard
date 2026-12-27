@@ -26,11 +26,69 @@
       html:not(.dark) .mrd-foot a { color: #475569; }
       html:not(.dark) .mrd-foot a:hover { color: #0f172a; }
     </style>
+    <script>
+      /* i18n lang-boot: 首屏先把 <html lang> 与本页静态文案(title / meta / footer)切到目标语言,
+         避免等 main.tsx 的 initLang() 造成中文闪烁。语言优先级与 src/i18n 一致:
+         ?lang > localStorage mrd_lang(JSON 字符串, 见 @/lib/storage) > navigator.language(zh* → zh) > zh。
+         文案表是本页 HTML 的副本(新增 html.* 时两处同步), SPA 侧 initLang() 按字典幂等对齐同一批节点。 */
+      (function () {
+        /* key 与 src/i18n/zh.ts / en.ts 的 html.* 逐字一致, 因此 data-i18n 属性两边通用 */
+        var COPY = {
+          zh: {
+            "html.title": "市场研究驾驶舱",
+            "html.description": "面向金融与产业研究的一屏式实时行情大屏：沪深港美指数、大宗商品、美债收益率、板块热点、资金流向、7x24 快讯与产业链自选股。",
+            "html.appleTitle": "驾驶舱",
+            "html.footer": "by Gavin's OPC ——",
+            "html.footerSite": "官网 www.hermes.cc.cd",
+            "html.footerAssistant": "AI 助理"
+          },
+          en: {
+            "html.title": "Market Research Cockpit",
+            "html.description": "A single-screen real-time market terminal for finance and industry research: CN/HK/US indices, commodities, US Treasury yields, sector hot spots, money flow, 24/7 news and industry-chain watchlists.",
+            "html.appleTitle": "Cockpit",
+            "html.footer": "by Gavin's OPC ——",
+            "html.footerSite": "Site: www.hermes.cc.cd",
+            "html.footerAssistant": "AI assistant"
+          }
+        };
+        var lang = "";
+        try {
+          var q = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+          if (q === "en" || q === "zh") lang = q;
+          if (!lang) {
+            var s = JSON.parse(window.localStorage.getItem("mrd_lang") || "null");
+            if (s === "en" || s === "zh") lang = s;
+          }
+        } catch (e) { /* 隐私模式 / 非标准 URL 下按浏览器语言判断 */ }
+        if (!lang) lang = String(navigator.language || "").toLowerCase().indexOf("zh") === 0 ? "zh" : "en";
+        var c = COPY[lang] || COPY.zh;
+
+        function apply() {
+          document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+          var title = document.querySelector("title");
+          if (title) title.textContent = c["html.title"];
+          var meta = function (sel, key) {
+            var el = document.querySelector(sel);
+            if (el) el.setAttribute("content", c[key]);
+          };
+          meta('meta[name="description"]', "html.description");
+          meta('meta[name="apple-mobile-web-app-title"]', "html.appleTitle");
+          var foot = document.getElementById("mrd-foot");
+          if (!foot) return false;
+          foot.querySelectorAll("[data-i18n]").forEach(function (el) {
+            var v = c[el.dataset.i18n];
+            if (v) el.textContent = v;
+          });
+          return true;
+        }
+        if (!apply()) document.addEventListener("DOMContentLoaded", apply);
+      })();
+    </script>
   </head>
   <body style="background:#070b12">
     <div id="root"></div>
     <footer class="mrd-foot" id="mrd-foot">
-      by Gavin's OPC —— <a href="https://www.hermes.cc.cd" target="_blank" rel="noreferrer">官网 www.hermes.cc.cd</a> / <a href="https://www.hermes.cc.cd/#assistant" target="_blank" rel="noreferrer">AI 助理</a>
+      <span data-i18n="html.footer">by Gavin's OPC ——</span> <a href="https://www.hermes.cc.cd" target="_blank" rel="noreferrer" data-i18n="html.footerSite">官网 www.hermes.cc.cd</a> / <a href="https://www.hermes.cc.cd/#assistant" target="_blank" rel="noreferrer" data-i18n="html.footerAssistant">AI 助理</a>
     </footer>
     <script type="module" src="/src/main.tsx"></script>
   </body>

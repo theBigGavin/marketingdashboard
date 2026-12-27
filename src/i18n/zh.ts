@@ -34,6 +34,7 @@ export const zh = {
   "common.processing": "处理中...",
   "common.cancel": "取消",
   "common.close": "关闭",
+  "errb.renderError": "页面渲染异常：{message}",
   "market.closed": "休市",
 
   /* ── 壳: 品牌 / 顶栏 / 跑马灯 / 面板容器 ── */
@@ -46,6 +47,9 @@ export const zh = {
   "header.fullscreen": "全屏显示",
   "header.exitFullscreen": "退出全屏",
   "header.lang": "切换语言 / Switch language",
+  "header.ghStars": " · {stars} stars",
+  "star.hintA": "觉得不错？去 GitHub 点个",
+  "star.hintStar": "Star",
   "star.support": "支持一下 ⭐",
   "star.go": "去 Star",
   "panel.zoomIn": "放大",
@@ -65,6 +69,8 @@ export const zh = {
   "login.login": "登 录",
   "login.pleaseWait": "请稍候…",
   "login.register": "注册",
+  "login.noAccount": "还没有账号？",
+  "login.hasAccount": "已有账号？",
   "login.directLogin": "直接登录",
   "login.noticeA": "托管版内测实例 · 仅限内测名单访问",
   "login.noticeB": "行情数据为公开聚合 · 个性化数据按租户隔离",
@@ -113,6 +119,7 @@ export const zh = {
   "pro.done": "已收到，我们会联系你",
   "pro.badEmail": "邮箱格式不对，或提交失败，请重试",
   "pro.leadLabel": "你想用托管版做什么？（可选）",
+  "pro.ossLabel": "开源版：",
   "pro.apiKeyCost": "API Key 费用",
 
   /* ── 各看板标题与副标题 ── */

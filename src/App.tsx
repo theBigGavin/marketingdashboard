@@ -20,6 +20,7 @@ import { HostingContext, useHosting } from "@/lib/hosting-context";
 import { useSharedPolling } from "@/hooks/useSharedPolling";
 import { useQuotes } from "@/lib/market";
 import { useFullscreen } from "@/hooks/useFullscreen";
+import { useI18n } from "@/i18n";
 import { api } from "@/lib/api";
 import { POLL } from "@/lib/intervals";
 import { INDICES, FOREX, COMMODITIES } from "@/config/dashboard";
@@ -34,6 +35,7 @@ const ProLanding = lazy(() => import("./ProLanding"));
 function Tape() {
   const codes = useMemo(() => [...INDICES.map((i) => i.code), ...FOREX.map((i) => i.code)], []);
   const futureCodes = useMemo(() => COMMODITIES.map((c) => c.code), []);
+  const { t: tr } = useI18n(); // 局部循环变量 t(国债条目)会遮蔽导入的 t, 故此处改名绑定
   // 指数与期货报价: 统一报价中心(与全站所有面板同帧)
   const quotes = useQuotes(codes);
   const futures = useQuotes(futureCodes);
@@ -54,14 +56,15 @@ function Tape() {
       if (t)
         list.push({
           key: sym,
-          label: `美债${sym.replace("US", "")}收益率`,
+          label: tr("tape.treasuryYield", { tenor: sym.replace("US", "") }),
           price: t.yield,
           pct: t.yield ? (t.change / t.yield) * 100 : 0, // yield 缺失(接口异常归一为 0)时不产生 Infinity%
           digits: 3,
         });
     }
     return list;
-  }, [quotes, futures, treasuries]);
+    // 绑定语言的 tr 随 lang 变, 切语言时 tape label 跟着换(循环内局部 t 是国债条目, 会遮蔽 i18n 的 t)
+  }, [quotes, futures, treasuries, tr]);
 
   if (items.length === 0) return <div className="h-7 border-b border-db-border/40 bg-db-ticker" />;
   return <TickerTape items={items} />;
@@ -97,27 +100,28 @@ const PANEL_ROWS: PanelRowDef[] = [
 
 function Dashboard() {
   const { isFullscreen, toggle } = useFullscreen();
+  const { t } = useI18n();
   const hosting = useHosting();
   // 托管模式: 过滤 Pro 入口(保留 商品价格/AI 观察/黄金观察/财报窗口); 开源模式: 原样含 Pro(零回归)
   const links = useMemo(() => {
     const base = [
-      { to: "/goods", label: "商品价格" },
-      { to: "/gold", label: "黄金观察" },
-      { to: "/ai", label: "AI 观察" },
-      { to: "/fin", label: "财报窗口" },
+      { to: "/goods", label: t("nav.goods") },
+      { to: "/gold", label: t("nav.gold") },
+      { to: "/ai", label: t("nav.ai") },
+      { to: "/fin", label: t("nav.fin") },
     ];
-    return hosting ? base : [...base, { to: "/pro", label: "Pro" }];
-  }, [hosting]);
+    return hosting ? base : [...base, { to: "/pro", label: t("nav.pro") }];
+  }, [hosting, t]);
 
   return (
     <div className="flex min-h-screen flex-col bg-db-canvas text-db-primary lg:h-screen lg:overflow-hidden">
       <DashboardHeader
-        title="市场研究驾驶舱"
+        title={t("brand.title")}
         subtitle="MARKET RESEARCH COCKPIT"
         accent="cyan"
-        tagline="沪深港美 · 大宗 · 美债 · 板块 · 资金流 · 快讯 · 产业链"
+        tagline={t("brand.tagline")}
         linkTo="/ai"
-        linkLabel="AI 观察"
+        linkLabel={t("nav.ai")}
         links={links}
         live
         githubUrl="https://github.com/theBigGavin/marketingdashboard"
@@ -149,8 +153,9 @@ function AppRoutes() {
 }
 
 export default function App() {
+  const { t } = useI18n();
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-db-canvas text-db-muted">页面加载中…</div>}>
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-db-canvas text-db-muted">{t("common.pageLoading")}</div>}>
       <HostingGate>
         <AppRoutes />
       </HostingGate>
@@ -164,6 +169,7 @@ export default function App() {
  * - 托管模式(端点 enabled=true): 有 token → children(看板); 无 token → 登录页
  */
 function HostingGate({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const [state, setState] = useState<"checking" | "open" | "login">("checking");
   const [hosting, setHosting] = useState(false);
   useEffect(() => {
@@ -184,7 +190,7 @@ function HostingGate({ children }: { children: React.ReactNode }) {
     if (hosting) document.getElementById("mrd-foot")?.remove();
   }, [hosting]);
   if (state === "checking") {
-    return <div className="flex min-h-screen items-center justify-center bg-db-canvas text-db-muted">加载中…</div>;
+    return <div className="flex min-h-screen items-center justify-center bg-db-canvas text-db-muted">{t("common.loadingShort")}</div>;
   }
   if (state === "login") {
     return <LoginPage onAuthed={() => setState("open")} />;

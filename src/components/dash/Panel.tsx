@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { ZoomIn, ZoomOut } from "lucide-react";
 import { isTv } from "@/lib/tv";
+import { useI18n } from "@/i18n";
 import { ZoomCtx } from "./ZoomCtx";
 
 export interface PanelZoomProps {
@@ -32,6 +33,7 @@ export function Panel({
   isZoomed = false,
   onToggleZoom,
 }: PanelProps) {
+  const { t } = useI18n();
   // TV: 放大 = 全屏浮层(兄弟面板尺寸不变, 零重排; 老电视GPU上整屏reflow是缩放卡顿主因)
   const tvOverlay = isTv && isZoomed;
   // 记录放大前的原始尺寸(state, 带相等守卫防循环), 浮层用 CSS zoom 按同比例放大内容
@@ -132,7 +134,7 @@ export function Panel({
               <button
                 type="button"
                 onClick={() => onToggleZoom(panelId)}
-                title={isZoomed ? "缩小" : "放大"}
+                title={isZoomed ? t("panel.zoomOut") : t("panel.zoomIn")}
                 className={`flex h-[22px] w-[22px] items-center justify-center rounded border transition-colors ${
                   isZoomed
                     ? "border-cyan-500/60 bg-cyan-500/10 text-cyan-300"

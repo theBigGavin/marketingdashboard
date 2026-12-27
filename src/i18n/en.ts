@@ -34,6 +34,7 @@ export const en = {
   "common.processing": "Working...",
   "common.cancel": "Cancel",
   "common.close": "Close",
+  "errb.renderError": "Page failed to render: {message}",
   "market.closed": "Market closed",
 
   /* ── Shell: brand / header / ticker / panel chrome ── */
@@ -46,7 +47,10 @@ export const en = {
   "header.fullscreen": "Fullscreen",
   "header.exitFullscreen": "Exit fullscreen",
   "header.lang": "Switch language",
-  "star.support": "Support it ⭐",
+  "header.ghStars": " · {stars} stars",
+  "star.hintA": "Find it useful? Give us a",
+  "star.hintStar": "Star",
+  "star.support": "on GitHub ⭐",
   "star.go": "Star it",
   "panel.zoomIn": "Zoom in",
   "panel.zoomOut": "Zoom out",
@@ -65,6 +69,8 @@ export const en = {
   "login.login": "Sign in",
   "login.pleaseWait": "One moment…",
   "login.register": "Sign up",
+  "login.noAccount": "No account yet?",
+  "login.hasAccount": "Already have an account?",
   "login.directLogin": "Sign in",
   "login.noticeA": "Hosted beta instance · beta list only",
   "login.noticeB": "Market data is public aggregation · personal data is isolated per tenant",
@@ -113,6 +119,7 @@ export const en = {
   "pro.done": "Got it, we'll reach out",
   "pro.badEmail": "Invalid email, or the request failed — please retry",
   "pro.leadLabel": "What would you use the hosted version for? (optional)",
+  "pro.ossLabel": "Open-source edition:",
   "pro.apiKeyCost": "API key cost",
 
   /* ── Dashboard titles and taglines ── */
