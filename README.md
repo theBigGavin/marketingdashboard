@@ -27,7 +27,7 @@ npm install && npm run dev   # → http://localhost:3000
 ```
 Or with Docker: `docker build -t mrd . && docker run -p 3000:3000 mrd` — zero API keys, zero database, one process.
 
-🛎️ **Hosted version now has public pricing** — ¥69 / ¥149 / ¥299 per month (BYOK), plus a one-off white-glove setup, with a 7-day free trial. Pricing is published; payment is not open yet (no checkout until the channel is live — formal launch per the official site). [See the hosted page](https://www.hermes.cc.cd/hosted) · or self-host free forever, MIT.
+🛎️ **Hosted version now has public pricing** — unified **$0.99/mo · USDT only** (BYOK), plus a one-off white-glove setup, with a 7-day free trial. Pricing is published; payment is not open yet (no checkout until the channel is live — formal launch per the official site). [See the hosted page](https://www.hermes.cc.cd/hosted) · or self-host free forever, MIT.
 
 💬 **Feedback welcome** — bug, feature, or "it broke on my box": [open an issue](https://github.com/theBigGavin/marketingdashboard/issues). Star history tells you if people actually use it: [Star History](https://www.star-history.com/?repos=theBigGavin%2Fmarketingdashboard&type=date&legend=top-left).
 
