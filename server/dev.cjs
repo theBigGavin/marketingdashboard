@@ -7,6 +7,17 @@ const path = require("path");
 
 const root = path.join(__dirname, "..");
 
+console.log(
+  [
+    "",
+    "  mrd dev",
+    "  App    http://localhost:3000",
+    "  Proxy  http://localhost:3001  (/api is proxied automatically)",
+    "  No API keys or database required for the default view.",
+    "",
+  ].join("\n"),
+);
+
 const procs = [
   spawn(process.execPath, [path.join(__dirname, "index.cjs")], {
     cwd: root,
