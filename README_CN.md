@@ -121,13 +121,14 @@ npm run dev
 
 ```bash
 npm run build   # 构建到 dist/
-# 可选：配置 API Key（AI 相关面板）
-#   echo 'OPENROUTER_API_KEY=sk-or-v1-xxxx' > server/.env          # AI 观察用量面板
-#   echo 'ARTIFICIAL_ANALYSIS_API_KEY=aa_xxxx' >> server/.env      # 大模型价格面板
+# 可选：AI 面板的 API Key、代理与端口，说明见 .env.example
+#   cp .env.example server/.env
 # 可选：TTSI 全量历史 — 从 traktoken.com 下载 ttsi.csv 放到
 # server/data/ttsi.csv（CC BY 4.0）；没有时趋势面板自动降级为 60 天 RSS 尾部
 npm start       # 单进程启动，访问 http://localhost:3000
 ```
+
+所有服务端配置均为可选，说明见 [`.env.example`](.env.example)。
 
 ### Docker
 

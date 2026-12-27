@@ -123,14 +123,15 @@ npm run dev
 
 ```bash
 npm run build   # builds to dist/
-# Optional: configure API keys (AI panels)
-#   echo 'OPENROUTER_API_KEY=sk-or-v1-xxxx' > server/.env          # AI cockpit usage panel
-#   echo 'ARTIFICIAL_ANALYSIS_API_KEY=aa_xxxx' >> server/.env      # LLM price panels
+# Optional: API keys for the AI panels, proxy and port. See .env.example
+#   cp .env.example server/.env
 # Optional: full TTSI history — download ttsi.csv from traktoken.com and
 # place it at server/data/ttsi.csv (CC BY 4.0). Without it the trend
 # panel falls back to the 60-day RSS tail automatically.
 npm start       # single process, visit http://localhost:3000
 ```
+
+All server settings are optional and described in [`.env.example`](.env.example).
 
 ### Docker
 
