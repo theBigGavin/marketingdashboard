@@ -6,11 +6,14 @@ import { useQuotes, POLL_MS } from "@/lib/market";
 import { api, type MinuteData } from "@/lib/api";
 import { INDICES, FOREX } from "@/config/dashboard";
 import { fmtWan } from "@/lib/format";
+import { useI18n } from "@/i18n";
+import { labelOf } from "@/i18n/glossary";
 
 const ALL_CODES = [...INDICES.map((i) => i.code), ...FOREX.map((i) => i.code)];
 
 export function IndexPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
   // 指数报价: 统一报价中心(与 Tape 等所有面板同帧); QuoteRow 内部 useQuote 自行订阅
+  const { t } = useI18n();
   const quotes = useQuotes(ALL_CODES);
   const { data: minutes } = usePolling(
     async () => {
@@ -27,17 +30,17 @@ export function IndexPanel({ className = "", ...zoomProps }: { className?: strin
   );
 
   const groups = [
-    { name: "A股", defs: INDICES.filter((d) => d.region === "CN") },
-    { name: "港股 · 美股 · 汇率", defs: [...INDICES.filter((d) => d.region !== "CN"), ...FOREX] },
+    { id: "cn", key: "index.cn", defs: INDICES.filter((d) => d.region === "CN") },
+    { id: "intl", key: "index.hkUs", defs: [...INDICES.filter((d) => d.region !== "CN"), ...FOREX] },
   ];
 
   return (
-    <Panel className={className} {...zoomProps} title="全球关键指数" icon={<Globe size={14} />} accent="#38bdf8"
+    <Panel className={className} {...zoomProps} title={t("panel.index.title")} icon={<Globe size={14} />} accent="#38bdf8"
       right={<span className="text-meta text-db-muted">5s</span>}>
       <div className="flex h-full flex-col justify-between overflow-y-auto p-1">
         {groups.map((g) => (
-          <div key={g.name}>
-            <div className="px-1 pb-0.5 pt-1 text-caption font-medium uppercase tracking-widest text-db-muted">{g.name}</div>
+          <div key={g.id}>
+            <div className="px-1 pb-0.5 pt-1 text-caption font-medium uppercase tracking-widest text-db-muted">{t(g.key)}</div>
             {g.defs.map((d) => {
               const m = minutes?.[d.code];
               const q = quotes?.[d.code];
@@ -49,12 +52,12 @@ export function IndexPanel({ className = "", ...zoomProps }: { className?: strin
                   key={d.code}
                   variant="index"
                   code={d.code}
-                  name={d.label}
+                  name={labelOf(d.label)}
                   badge={d.region}
                   // 成交额: 仅非美股有(腾讯口径)
                   amount={q?.amount && d.region !== "US" ? fmtWan(q.amount) : undefined}
                   sparkData={m && m.points.length > 1 ? { points: m.points, prec: m.prec, session: d.region === "CN" ? "ashare" : "h24" } : undefined}
-                  sparkNote={fxDegraded ? "分时暂不可用·上游限流" : undefined}
+                  sparkNote={fxDegraded ? t("index.miniUnavailable") : undefined}
                 />
               );
             })}

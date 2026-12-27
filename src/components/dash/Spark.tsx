@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useZoom } from "./ZoomCtx";
 import { UP_SOFT, DOWN_SOFT, FLAT_SOFT } from "@/lib/colors";
+import { useI18n } from "@/i18n";
 
 interface SparkProps {
   points: { t: string; p: number }[];
@@ -9,7 +10,7 @@ interface SparkProps {
   height?: number;
   /** 宽度撑满容器(按 viewBox 横向缩放) */
   fluid?: boolean;
-  /** 无数据时的占位文案(默认"休市", 24h 品种传"—") */
+  /** 无数据时的占位文案(默认取 t("market.closed") 休市, 24h 品种传"—") */
   emptyLabel?: string;
   /** X 轴时间映射: A股交易时段(默认) / 24h 品种连续交易时间轴 / 日线按点均分 */
   session?: "ashare" | "h24" | "daily";
@@ -26,7 +27,10 @@ function toMinute(t: string): number {
 }
 
 /** 日内分时迷你走势图 — X 轴按实际交易时间计算宽度 */
-export function Spark({ points, prec, width = 120, height = 36, fluid = false, emptyLabel = "休市", session = "ashare" }: SparkProps) {
+export function Spark({ points, prec, width = 120, height = 36, fluid = false, emptyLabel, session = "ashare" }: SparkProps) {
+  // 空态文案走字典(休市 / Market closed); 调用方显式传入时以其为准
+  const { t } = useI18n();
+  const empty = emptyLabel ?? t("market.closed");
   // TV 放大补偿: 正常态固定 1.8px; 放大态在当前 √zoom 补偿基础上再乘 0.45(细 55%+),
   // 满足用户"至少比现在细 50%"要求。
   const zoom = useZoom();
@@ -88,7 +92,7 @@ export function Spark({ points, prec, width = 120, height = 36, fluid = false, e
     return { line, area, refY: Y(prec), color };
   }, [points, prec, width, height, session]);
 
-  if (!line) return <div style={{ width: fluid ? "100%" : width, height }} className="flex items-center justify-center text-meta text-db-faint">{emptyLabel}</div>;
+  if (!line) return <div style={{ width: fluid ? "100%" : width, height }} className="flex items-center justify-center text-meta text-db-faint">{empty}</div>;
 
   return (
     <svg

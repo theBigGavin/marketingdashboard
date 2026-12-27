@@ -7,8 +7,11 @@ import { api, type Treasury } from "@/lib/api";
 import { clsChg } from "@/lib/format";
 import { POLL } from "@/lib/intervals";
 import { useElementSize } from "@/hooks/useElementSize";
+import { useI18n } from "@/i18n";
+import { labelOf } from "@/i18n/glossary";
 
 const ORDER = ["US3M", "US6M", "US1Y", "US2Y", "US3Y", "US5Y", "US7Y", "US10Y", "US20Y", "US30Y"];
+/** 期限中文简称(渲染处过 labelOf → en 为 3M/1Y/10Y...) */
 const LABEL: Record<string, string> = {
   US3M: "3月", US6M: "6月", US1Y: "1年", US2Y: "2年", US3Y: "3年",
   US5Y: "5年", US7Y: "7年", US10Y: "10年", US20Y: "20年", US30Y: "30年",
@@ -27,6 +30,7 @@ const HIGHLIGHT_COLORS: Record<string, string> = {
 
 /** 美债收益率曲线 */
 export function TreasuryPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const { data, error } = useSharedPolling("treasuries", () => api.treasuries(), POLL.TREASURY_LIVE); // 与顶部跑马灯共享
   const { data: hist } = usePolling(() => api.treasuryHistory(), POLL.TREASURY);
 
@@ -86,25 +90,25 @@ export function TreasuryPanel({ className = "", ...zoomProps }: { className?: st
   const spread3m10y = m3 && y10 ? (y10.yield - m3.yield) * 100 : null;
 
   return (
-    <Panel className={className} {...zoomProps} title="美债国债市场" icon={<Landmark size={14} />} accent="#a78bfa"
+    <Panel className={className} {...zoomProps} title={t("treasury.title")} icon={<Landmark size={14} />} accent="#a78bfa"
       right={<span className="text-meta text-db-muted">CNBC · 60s</span>}>
       <div className="flex h-full flex-col p-2.5">
         {/* 利差指标 */}
         <div className="mb-2 grid grid-cols-3 gap-2">
           <div className="rounded border border-db-border/30 bg-db-subtle/20 px-2 py-1">
-            <div className="text-meta text-db-muted">10Y 收益率</div>
+            <div className="text-meta text-db-muted">{t("treasury.curve10y")}</div>
             <div className="text-metric-sm font-semibold text-violet-300" style={{ fontVariantNumeric: "tabular-nums" }}>
               {y10 ? `${y10.yield.toFixed(3)}%` : "——"}
             </div>
           </div>
           <div className="rounded border border-db-border/30 bg-db-subtle/20 px-2 py-1">
-            <div className="text-meta text-db-muted">2s10s 利差</div>
+            <div className="text-meta text-db-muted">{t("treasury.spread2s10s")}</div>
             <div className={`text-metric-sm font-semibold ${spread2s10s != null ? clsChg(spread2s10s) : "text-db-muted"}`} style={{ fontVariantNumeric: "tabular-nums" }}>
               {spread2s10s != null ? `${spread2s10s > 0 ? "+" : ""}${spread2s10s.toFixed(1)}bp` : "——"}
             </div>
           </div>
           <div className="rounded border border-db-border/30 bg-db-subtle/20 px-2 py-1">
-            <div className="text-meta text-db-muted">3M-10Y {spread3m10y != null && spread3m10y < 0 ? "(倒挂)" : ""}</div>
+            <div className="text-meta text-db-muted">3M-10Y {spread3m10y != null && spread3m10y < 0 ? t("treasury.inverted") : ""}</div>
             <div className={`text-metric-sm font-semibold ${spread3m10y != null ? clsChg(spread3m10y) : "text-db-muted"}`} style={{ fontVariantNumeric: "tabular-nums" }}>
               {spread3m10y != null ? `${spread3m10y > 0 ? "+" : ""}${spread3m10y.toFixed(1)}bp` : "——"}
             </div>
@@ -122,9 +126,9 @@ export function TreasuryPanel({ className = "", ...zoomProps }: { className?: st
             ))}
             <span className="flex items-center gap-1">
               <i className="inline-block h-[2px] w-2.5 rounded" style={{ background: "#c4b5fd" }} />
-              当前
+              {t("treasury.current")}
             </span>
-            <span className="ml-auto text-db-faint">历年{Number(currentMonth)}月曲线 · 财政部存档</span>
+            <span className="ml-auto text-db-faint">{t("treasury.histNote", { m: Number(currentMonth) })}</span>
           </div>
         )}
         <div ref={boxRef} className="min-h-[110px] flex-1">
@@ -156,7 +160,7 @@ export function TreasuryPanel({ className = "", ...zoomProps }: { className?: st
                 <g key={r.symbol}>
                   <circle cx={curve.X(i)} cy={curve.Y(r.yield)} r={r.symbol === "US10Y" ? 4 : 2.5}
                     fill="#0c1320" stroke={r.symbol === "US10Y" ? "#c4b5fd" : "#a78bfa"} strokeWidth={1.5} />
-                  <text x={curve.X(i)} y={curve.H - 16} fontSize={9} fill="#94a3b8" textAnchor="middle">{LABEL[r.symbol]}</text>
+                  <text x={curve.X(i)} y={curve.H - 16} fontSize={9} fill="#94a3b8" textAnchor="middle">{labelOf(LABEL[r.symbol])}</text>
                   <text x={curve.X(i)} y={curve.Y(r.yield) - 7} fontSize={9} fontWeight={600}
                     fill={r.symbol === "US10Y" ? "#c4b5fd" : "#94a3b8"} textAnchor="middle">{r.yield.toFixed(2)}</text>
                 </g>
@@ -164,7 +168,7 @@ export function TreasuryPanel({ className = "", ...zoomProps }: { className?: st
             </svg>
           ) : (
             <div className="flex h-full items-center justify-center text-body text-db-faint">
-              {error ? <span className="text-rose-400/80">美债数据源连接失败,自动重试中…</span> : "收益率曲线加载中…"}
+              {error ? <span className="text-rose-400/80">{t("treasury.errorRetrying")}</span> : t("treasury.loading")}
             </div>
           )}
         </div>
@@ -173,7 +177,7 @@ export function TreasuryPanel({ className = "", ...zoomProps }: { className?: st
         <div className="mt-2 flex shrink-0 flex-wrap content-start gap-x-4 gap-y-1 border-t border-db-border/30 pt-2">
           {rows.map((r) => (
             <span key={r.symbol} className="text-meta" style={{ fontVariantNumeric: "tabular-nums" }}>
-              <span className="text-db-muted">{LABEL[r.symbol]} </span>
+              <span className="text-db-muted">{labelOf(LABEL[r.symbol])} </span>
               <span className="text-db-secondary">{r.yield.toFixed(3)}</span>
               <span className={clsChg(r.change)}> {r.change > 0 ? "+" : ""}{r.change.toFixed(3)}</span>
             </span>
