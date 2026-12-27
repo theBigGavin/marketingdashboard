@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { clsChg, fmtPct, fmtPrice } from "@/lib/format";
 import { isTv } from "@/lib/tv";
+import { useI18n } from "@/i18n";
+import { labelOf } from "@/i18n/glossary";
 
 export interface TapeItem {
   key: string;
@@ -11,9 +13,12 @@ export interface TapeItem {
 }
 
 function TapeItemView({ it }: { it: TapeItem }) {
+  // 指数/外汇/商品 label 取自 config(中文为事实源), en 模式过 glossary 查英文名; zh 与查不到原样返回
+  const { lang } = useI18n();
+  const label = lang === "en" ? labelOf(it.label) : it.label;
   return (
     <>
-      <span className="text-db-tertiary">{it.label}</span>
+      <span className="text-db-tertiary">{label}</span>
       <span className="font-semibold text-db-strong" style={{ fontVariantNumeric: "tabular-nums" }}>
         {it.digits === 3 ? it.price.toFixed(3) : fmtPrice(it.price)}
       </span>
