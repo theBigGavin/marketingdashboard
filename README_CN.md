@@ -53,6 +53,7 @@ npm install && npm run dev   # → http://localhost:3000
 - **🚀 Pro 托管版（/pro）** — 托管版介绍与预注册落地页；`HOSTING=1` 部署时启用登录墙、租户隔离的自选股与面板布局云同步、AI 租户额度，托管账号后端由私有仓库 `mrd-pro` 注入
 - **🤖 MCP 数据服务** — 同一 Node.js 进程提供 `/mcp` 与 `/mcp/stream`，AI Agent 可直接调用行情、板块、期货、资金流和快讯工具，无需额外 API Key
 - **📰 7×24 快讯聚合** — 全球财经快讯滚动播报，宏观关键词与产业链关联新闻自动高亮
+- **🌐 中英双语界面** — 自建零依赖 i18n：`?lang=en|zh` > `localStorage mrd_lang` > 浏览器语言，Header 右上角 EN/中 切换按钮。只翻译 UI chrome，后端行情数据保持原文。详见 [`docs/i18n.md`](docs/i18n.md)
 - **🖥️ 可安装为桌面应用** — 内置 PWA 支持（Web Manifest + Service Worker），浏览器地址栏一键安装，独立窗口运行
 - **📺 Android TV 客户端** — 原生 WebView 壳（`android-tv/`），遥控器空间导航、面板全屏放大（比例缩放+幻灯片切换）、翻牌跑马灯，适配老内核与弱 GPU
 - **📱 iOS Scripting 脚本** — TypeScript/TSX 脚本（`scriptable/`，镜像至 `theBigGavin/mrd-scripting`），在 Scripting App 的 WebView 中呈现驾驶舱：`?tv=1` TV 模式、强制横屏、忽略安全区全屏、液态玻璃退出按钮、本地开屏页（mrd logo 呼吸动画）且无白屏无缝进入实时页面

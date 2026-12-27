@@ -50,6 +50,7 @@ Or with Docker: `docker build -t mrd . && docker run -p 3000:3000 mrd` — zero 
 - **🪟 Earnings window (/fin)** — Earnings-season macro view: disclosure calendar (14-day rhythm bars + today's list), earnings forecasts (beat/miss stats bar + profit-range details), industry profit ranking (scale × momentum dual encoding), stock profit ranking (by amount / growth), plus per-company 12-quarter trends (revenue/profit bars + ROE/gross/net margin lines)
 - **🏷️ Commodity prices page (/goods)** — Main-contract futures daily trends across 6 groups (precious / base / ferrous / energy-chem / agri / international energy) with 30d–365d ranges, plus Sunsirs spot quotes (accumulated daily) and spot–futures basis tables
 - **📰 7×24 news flash** — Scrolling global financial news with auto-highlighted macro keywords and industry-chain mentions
+- **🌐 Bilingual UI (zh / en)** — Zero-dependency in-house i18n: `?lang=en|zh` > `localStorage mrd_lang` > browser language; EN/中 toggle in the header. Only UI chrome is translated — backend market data stays verbatim. See [`docs/i18n.md`](docs/i18n.md)
 - **🖥️ Installable desktop app** — Built-in PWA support (Web Manifest + Service Worker); install from the browser address bar and run in a standalone window
 - **🍎 Native macOS app** — Swift WKWebView thin shell, follows the same pattern as Android TV
 - **📺 Android TV app** — Native WebView shell (`android-tv/`) with D-pad spatial navigation, fullscreen panel zoom (proportional scaling + slideshow), split-flap ticker, tuned for legacy engines and weak GPUs
