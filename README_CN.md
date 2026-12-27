@@ -31,7 +31,7 @@ npm install && npm run dev   # → http://localhost:3000
 ```
 或 Docker：`docker build -t mrd . && docker run -p 3000:3000 mrd` —— 零 Key、零数据库、单进程。
 
-🛎️ **托管版已公开定价** — 统一 **0.99 美元/月 · 仅收 USDT**（BYOK）+ 一次性白手套部署，7 天免费试用。定价已公布、收款通道开通前不收款不接受预定，正式开通以官网公布为准。[查看托管页](https://www.hermes.cc.cd/hosted) · 开源自托管永久免费（MIT），不会变。
+🛎️ **托管版已公开定价** — 统一 **0.99 美元/月 · 仅收 USDT**（BYOK）+ 一次性白手套部署，7 天免费试用。定价已公布、收款通道开通前不收款不接受预定，正式开通以官网公布为准。[查看托管页](https://www.hermes.cc.cd/hosted) · 开源自托管免费（MIT），不会变。
 
 💬 **反馈入口** — bug、功能建议、环境问题，直接 [提 Issue](https://github.com/theBigGavin/marketingdashboard/issues)；真实使用情况见 [Star History](https://www.star-history.com/?repos=theBigGavin%2Fmarketingdashboard&type=date&legend=top-left)。
 
