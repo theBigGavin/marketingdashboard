@@ -12,6 +12,7 @@ import {
   loadWatchlistCache, saveWatchlistCache,
 } from "@/lib/hosting";
 import { useStockSearch } from "@/hooks/useStockSearch";
+import { useI18n } from "@/i18n";
 
 const LS_KEY = "dash:watchlist";
 /** 默认自选: 沪硅产业 / 沪电股份 / 云天化 / 立讯精密 */
@@ -47,6 +48,7 @@ const WatchRow = memo(function WatchRow({
 
 /** 自选股 / 持仓面板 — 开源版 localStorage 持久化; 托管版走服务端(按租户隔离) */
 export function WatchlistPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const [codes, setCodes] = useState<string[]>(load);
   const [invalid, setInvalid] = useState(false);
   // 托管模式(登录态)标志 + 服务端首屏加载完成标志(避免初始覆盖用户本地自选)
@@ -125,10 +127,10 @@ export function WatchlistPanel({ className = "", ...zoomProps }: { className?: s
     <Panel
       className={className}
       {...zoomProps}
-      title="自选股"
+      title={t("watchlist.title")}
       icon={<Star size={14} />}
       accent="#fbbf24"
-      right={<span className="text-meta text-db-muted">{codes.length}只 · 5s</span>}
+      right={<span className="text-meta text-db-muted">{t("watchlist.count", { n: codes.length })}</span>}
     >
       <div className="flex h-full min-h-0 flex-col">
         {/* 添加 */}
@@ -139,7 +141,7 @@ export function WatchlistPanel({ className = "", ...zoomProps }: { className?: s
             onChange={(e) => { setInput(e.target.value); setInvalid(false); triggerSearch(e.target.value); }}
             onKeyDown={(e) => onKeyDown(e, pickSuggestion)}
             onFocus={() => suggestions.length > 0 && setShowSuggest(true)}
-            placeholder="代码/名称/拼音, 如 688126 / 茅台 / gzmt"
+            placeholder={t("watchlist.searchPlaceholder")}
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={showSuggest}
@@ -157,7 +159,7 @@ export function WatchlistPanel({ className = "", ...zoomProps }: { className?: s
             onClick={() => add()}
             className="shrink-0 rounded bg-amber-500/20 px-2 text-body text-amber-300 hover:bg-amber-500/30"
           >
-            加
+            {t("watchlist.add")}
           </button>
           {/* 建议下拉 */}
           {showSuggest && (
@@ -165,7 +167,7 @@ export function WatchlistPanel({ className = "", ...zoomProps }: { className?: s
               ref={suggestRef}
               id="watchlist-suggest"
               role="listbox"
-              aria-label="股票搜索建议"
+              aria-label={t("watchlist.suggestions")}
               className="absolute left-1.5 right-1.5 top-full z-50 mt-0.5 max-h-52 overflow-y-auto rounded border border-slate-600/50 bg-db-subtle shadow-lg"
             >
               {suggestions.map((s, i) => (
@@ -194,7 +196,7 @@ export function WatchlistPanel({ className = "", ...zoomProps }: { className?: s
             <WatchRow key={code} code={code} onRemoveCode={removeCode} />
           ))}
           {codes.length === 0 && (
-            <div className="p-4 text-center text-meta text-db-faint">列表为空,输入代码/名称/拼音添加自选股</div>
+            <div className="p-4 text-center text-meta text-db-faint">{t("watchlist.empty")}</div>
           )}
         </div>
       </div>

@@ -9,15 +9,18 @@ import { BasisPanel } from "@/components/dash/BasisPanel";
 import type { PanelZoomProps } from "@/components/dash/Panel";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { GOODS_GROUPS, type GoodsGroupId } from "@/config/goods";
+import { useI18n } from "@/i18n";
+import { labelOf } from "@/i18n/glossary";
 
 /** 为每个品种组生成稳定引用的面板组件(避免每次渲染重建导致面板状态重置) */
 function makeTrendPanel(group: GoodsGroupId) {
   const g = GOODS_GROUPS.find((x) => x.id === group)!;
   return function TrendPanel(props: { className?: string } & PanelZoomProps) {
+    useI18n(); // 切换语言时重渲染以重算 labelOf 标题
     return (
       <GoodsTrendPanel
         group={group}
-        title={g.name}
+        title={labelOf(g.name)}
         accent={g.accent}
         {...props}
       />
@@ -99,23 +102,24 @@ const PANEL_ROWS: PanelRowDef[] = [
 ];
 
 export default function GoodsDashboard() {
+  const { t } = useI18n();
   const { isFullscreen, toggle } = useFullscreen();
 
   return (
     <div className="flex min-h-screen flex-col bg-db-canvas text-db-primary lg:h-screen lg:overflow-hidden">
       <DashboardHeader
-        title="商品价格"
+        title={t("goods.title")}
         subtitle="COMMODITY PRICES"
         accent="cyan"
-        tagline="期货主力日线趋势 · 现货报价 · 现期基差"
+        tagline={t("goods.tagline")}
         linkTo="/"
-        linkLabel="市场驾驶舱"
+        linkLabel={t("nav.market")}
         linkBack
         links={[
-          { to: "/", label: "市场驾驶舱" },
-          { to: "/ai", label: "AI 观察" },
-          { to: "/gold", label: "黄金观察" },
-          { to: "/fin", label: "财报窗口" },
+          { to: "/", label: t("nav.market") },
+          { to: "/ai", label: t("nav.ai") },
+          { to: "/gold", label: t("nav.gold") },
+          { to: "/fin", label: t("nav.fin") },
         ]}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggle}

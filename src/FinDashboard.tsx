@@ -12,6 +12,7 @@ import { FinCompanyPanel } from "@/components/dash/fin/FinCompanyPanel";
 import { FinTrendPanel } from "@/components/dash/fin/FinTrendPanel";
 import { FinPeerPanel } from "@/components/dash/fin/FinPeerPanel";
 import { useFullscreen } from "@/hooks/useFullscreen";
+import { useI18n } from "@/i18n";
 
 const PANEL_ROWS: PanelRowDef[] = [
   {
@@ -73,23 +74,24 @@ const PANEL_ROWS: PanelRowDef[] = [
 ];
 
 export default function FinDashboard() {
+  const { t } = useI18n();
   const { isFullscreen, toggle } = useFullscreen();
 
   return (
     <div className="flex min-h-screen flex-col bg-db-canvas text-db-primary lg:h-screen lg:overflow-hidden">
       <DashboardHeader
-        title="财报窗口"
+        title={t("fin.title")}
         subtitle="EARNINGS WINDOW"
         accent="cyan"
-        tagline="财报日历 · 业绩预告 · 盈利榜 · 公司深度 · 同业对比"
+        tagline={t("fin.tagline")}
         linkTo="/"
-        linkLabel="市场驾驶舱"
+        linkLabel={t("nav.market")}
         linkBack
         links={[
-          { to: "/", label: "市场驾驶舱" },
-          { to: "/ai", label: "AI 观察" },
-          { to: "/goods", label: "商品价格" },
-          { to: "/gold", label: "黄金观察" },
+          { to: "/", label: t("nav.market") },
+          { to: "/ai", label: t("nav.ai") },
+          { to: "/goods", label: t("nav.goods") },
+          { to: "/gold", label: t("nav.gold") },
         ]}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggle}

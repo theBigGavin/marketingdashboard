@@ -7,6 +7,7 @@ import { InfraRoiPanel } from "@/components/dash/InfraRoiPanel";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { hostingAiQuota, type HostingAiQuota } from "@/lib/hosting";
 import { useHosting } from "@/lib/hosting-context";
+import { useI18n } from "@/i18n";
 
 // 3×4 网格: Token 消耗(openrouter)与投资回报(ai-infra)各占 2×2, 其余 1×1
 const CELLS = [
@@ -34,6 +35,7 @@ const CELLS = [
  * 加载失败静默隐藏(不阻塞面板)。文案中性: 不出 Pro/价格/付费字样。
  */
 function QuotaBar() {
+  const { t } = useI18n();
   const hosting = useHosting();
   const [quota, setQuota] = useState<HostingAiQuota | null>(null);
   useEffect(() => {
@@ -47,29 +49,30 @@ function QuotaBar() {
   if (!hosting || !quota) return null;
   return (
     <div className="flex items-center justify-between border-b border-db-border/40 bg-db-ticker px-4 py-1.5 text-xs text-db-tertiary">
-      <span>本租户 AI 额度：今日 {quota.limit} 次 · 已用 {quota.used}</span>
+      <span>{t("ai.quotaBar", { limit: quota.limit, used: quota.used })}</span>
     </div>
   );
 }
 
 export default function AiDashboard() {
+  const { t } = useI18n();
   const { isFullscreen, toggle } = useFullscreen();
 
   return (
     <div className="flex min-h-screen flex-col bg-db-canvas text-db-primary lg:h-screen lg:overflow-hidden">
       <DashboardHeader
-        title="人工智能行业观察"
+        title={t("ai.title")}
         subtitle="AI INDUSTRY WATCH"
         accent="violet"
-        tagline="AI Token 消耗 · 模型排名 · 厂商份额"
+        tagline={t("ai.tagline")}
         linkTo="/"
-        linkLabel="市场驾驶舱"
+        linkLabel={t("nav.market")}
         linkBack
         links={[
-          { to: "/", label: "市场驾驶舱" },
-          { to: "/goods", label: "商品价格" },
-          { to: "/gold", label: "黄金观察" },
-          { to: "/fin", label: "财报窗口" },
+          { to: "/", label: t("nav.market") },
+          { to: "/goods", label: t("nav.goods") },
+          { to: "/gold", label: t("nav.gold") },
+          { to: "/fin", label: t("nav.fin") },
         ]}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggle}
