@@ -132,6 +132,12 @@ html:not(.dark) body {
 .ticker-wrap:hover .ticker-track {
   animation-play-state: paused;
 }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-wrap .ticker-track {
+    animation: none;
+    will-change: auto;
+  }
+}
 @keyframes ticker-scroll {
   0% {
     transform: translateX(0);
