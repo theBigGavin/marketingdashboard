@@ -139,6 +139,16 @@ const NAMES: Record<string, string> = {
   美年健康: "Meinian Onehealth",
   鱼跃医疗: "Yuwell Medical",
   汤臣倍健: "By-Health",
+
+  /* ── OpenRouter 厂商名(上游 API 返回中文名的厂商, en 模式图例可读) ── */
+  腾讯: "Tencent",
+  小米: "Xiaomi",
+  智谱GLM: "Zhipu GLM",
+  智谱: "Zhipu",
+  月之暗面: "Moonshot AI",
+  阶跃星辰: "StepFun",
+  通义千问: "Qwen",
+  DeepSeek: "DeepSeek",
 };
 
 /** 描述性 label: 配置/口径文案 → 英文(数据文件本身仍是中文事实源) */
@@ -486,6 +496,16 @@ const LABELS: Record<string, string> = {
   远程手术: "Remote surgery",
   可穿戴健康监测: "Wearable health monitoring",
   医疗数据要素: "Health data as a factor",
+
+  /* ── OpenRouter 分组桶(服务端 openrouter.cjs 产出的国家/其他分组名) ── */
+  其他: "Other",
+  "🇨🇳中国": "🇨🇳 China",
+  "🇺🇸美国": "🇺🇸 US",
+  "🌍其他": "🌍 Other",
+  净利: "Net profit",
+  净利增速: "Net profit growth",
+  营收增速: "Revenue growth",
+  毛利: "Gross margin",
 };
 
 /** zh 字典值 → key 的反向索引(懒建): board-taxonomy 的口径/层级说明本身就是字典值,

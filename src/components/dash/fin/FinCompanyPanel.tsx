@@ -7,10 +7,13 @@ import { useFin } from "./FinContext";
 import { AsyncContent } from "../SharedUI";
 import { TNUM, fmtYi, prefixCode, quarterLabel } from "./utils";
 import { useStockSearch } from "@/hooks/useStockSearch";
+import { useI18n } from "@/i18n";
+import { nameZh } from "@/i18n/glossary";
 
 /** 公司财报: 搜索框 + 最近查看 chips + 最新报告期指标卡 2×3 */
 export function FinCompanyPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
   const { company, recent, select } = useFin();
+  const { t } = useI18n();
   const { data, error, loading, retry } = useFinMain(company.code);
 
   const boxRef = useRef<HTMLDivElement>(null);
@@ -41,10 +44,10 @@ export function FinCompanyPanel({ className = "", ...zoomProps }: { className?: 
     <Panel
       className={className}
       {...zoomProps}
-      title="公司财报"
+      title={t("fin.company.title")}
       icon={<FileText size={14} />}
       accent="#22d3ee"
-      right={<span className="max-w-[110px] truncate text-meta text-cyan-300">{displayName}</span>}
+      right={<span className="max-w-[110px] truncate text-meta text-cyan-300">{nameZh(displayName)}</span>}
     >
       <div className="flex h-full min-h-0 flex-col gap-1 p-1.5">
         {/* 搜索框 */}
@@ -54,7 +57,7 @@ export function FinCompanyPanel({ className = "", ...zoomProps }: { className?: 
             onChange={(e) => triggerSearch(e.target.value)}
             onKeyDown={(e) => onKeyDown(e, pickSuggestion)}
             onFocus={() => suggestions.length > 0 && setShowSuggest(true)}
-            placeholder="输入代码/名称"
+            placeholder={t("fin.company.searchPlaceholder")}
             className="h-[24px] w-full rounded bg-db-subtle/60 px-2 text-body text-db-primary placeholder:text-caption placeholder:text-db-muted focus:outline-none focus:ring-1 focus:ring-cyan-500/50"
           />
           {showSuggest && suggestions.length > 0 && (
@@ -68,7 +71,7 @@ export function FinCompanyPanel({ className = "", ...zoomProps }: { className?: 
                   <span className="w-[62px] shrink-0 text-caption text-db-muted" style={TNUM}>
                     {s.code}
                   </span>
-                  <span className="truncate text-body text-db-primary">{s.name}</span>
+                  <span className="truncate text-body text-db-primary">{nameZh(s.name)}</span>
                 </button>
               ))}
             </div>
@@ -87,7 +90,7 @@ export function FinCompanyPanel({ className = "", ...zoomProps }: { className?: 
                     : "border-db-border/60 text-db-tertiary hover:border-slate-500 hover:text-db-primary"
                 }`}
               >
-                {c.name}
+                {nameZh(c.name)}
               </button>
             ))}
           </div>
@@ -95,15 +98,15 @@ export function FinCompanyPanel({ className = "", ...zoomProps }: { className?: 
         {/* 指标卡区: 3列×3行, 卡高 32px */}
         {!company.code ? (
           <div className="flex min-h-0 flex-1 items-center justify-center text-body text-db-faint">
-            ← 从榜单或搜索选入公司
+            {t("fin.company.pickHint")}
           </div>
         ) : (
-          <AsyncContent loading={loading} error={error} empty={!r0} emptyMessage="暂无财报数据" onRetry={retry} skeletonRows={6}>
+          <AsyncContent loading={loading} error={error} empty={!r0} emptyMessage={t("fin.company.noData")} onRetry={retry} skeletonRows={6}>
             {data && r0 && (
           <>
             <div className="flex shrink-0 items-center justify-between px-0.5 text-caption text-db-muted">
               <span>
-                报告期 <span className="text-db-tertiary">{quarterLabel(r0.date) || r0.label}</span>
+                {t("fin.company.periodLabel")} <span className="text-db-tertiary">{quarterLabel(r0.date) || r0.label}</span>
               </span>
               <span>
                 {data.name.length > 8 ? data.name.slice(0, 8) + "…" : data.name}
@@ -111,27 +114,27 @@ export function FinCompanyPanel({ className = "", ...zoomProps }: { className?: 
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
               <div className="grid grid-cols-3 content-start gap-1">
-                <Card label="营收" value={fmtYi(r0.revenue)} sub={`${r0.revenueYoY > 0 ? "+" : ""}${r0.revenueYoY.toFixed(1)}%`} subCls={clsChg(r0.revenueYoY)} />
-                <Card label="净利" value={fmtYi(r0.netProfit)} sub={`${r0.profitYoY > 0 ? "+" : ""}${r0.profitYoY.toFixed(1)}%`} subCls={clsChg(r0.profitYoY)} />
+                <Card label={t("fin.company.revenue")} value={fmtYi(r0.revenue)} sub={`${r0.revenueYoY > 0 ? "+" : ""}${r0.revenueYoY.toFixed(1)}%`} subCls={clsChg(r0.revenueYoY)} />
+                <Card label={t("fin.company.netProfit")} value={fmtYi(r0.netProfit)} sub={`${r0.profitYoY > 0 ? "+" : ""}${r0.profitYoY.toFixed(1)}%`} subCls={clsChg(r0.profitYoY)} />
                 <Card label="ROE" value={`${r0.roe.toFixed(1)}%`} />
                 <Card label="EPS" value={r0.eps.toFixed(2)} />
-                <Card label="毛利率" value={`${r0.grossMargin.toFixed(0)}%`} />
-                <Card label="净利率" value={`${r0.netMargin.toFixed(0)}%`} />
-                <Card label="资产负债率" value={`${r0.debtRatio.toFixed(1)}%`} />
+                <Card label={t("fin.company.grossMargin")} value={`${r0.grossMargin.toFixed(0)}%`} />
+                <Card label={t("fin.company.netMargin")} value={`${r0.netMargin.toFixed(0)}%`} />
+                <Card label={t("fin.company.debtRatio")} value={`${r0.debtRatio.toFixed(1)}%`} />
                 <Card label="ROIC" value={`${r0.roic.toFixed(1)}%`} />
-                <Card label="每股OCF" value={r0.ocfPerShare.toFixed(2)} />
-                <Card label="经营现金流" value={fmtYi(data.cash.operate)} />
-                <Card label="自由现金流" value={fmtYi(data.cash.free)} />
-                <Card label="应收账款" value={fmtYi(data.balance.accountsReceivable)} />
+                <Card label={t("fin.company.ocfPerShare")} value={r0.ocfPerShare.toFixed(2)} />
+                <Card label={t("fin.company.ocf")} value={fmtYi(data.cash.operate)} />
+                <Card label={t("fin.company.fcf")} value={fmtYi(data.cash.free)} />
+                <Card label={t("fin.company.receivable")} value={fmtYi(data.balance.accountsReceivable)} />
               </div>
               {/* 主营构成: 收入/利润贡献双条(cyan=收入占比, amber=利润占比) */}
               {data.mainop.length > 0 && (
                 <>
                   <div className="flex items-center gap-2 px-0.5 pb-0.5 pt-1.5 text-caption font-medium uppercase tracking-widest text-db-muted">
-                    主营构成
+                    {t("fin.company.segmentTitle")}
                     <span className="flex items-center gap-1 text-micro normal-case tracking-normal text-db-faint">
-                      <span className="inline-block h-[3px] w-2 rounded bg-cyan-500/60" />收入
-                      <span className="inline-block h-[3px] w-2 rounded bg-amber-500/60" />利润
+                      <span className="inline-block h-[3px] w-2 rounded bg-cyan-500/60" />{t("fin.company.revenueTab")}
+                      <span className="inline-block h-[3px] w-2 rounded bg-amber-500/60" />{t("fin.company.incomeStmt")}
                     </span>
                   </div>
                   <div className="flex flex-col">
@@ -145,7 +148,7 @@ export function FinCompanyPanel({ className = "", ...zoomProps }: { className?: 
                         <span className="w-[52px] shrink-0 text-right text-db-tertiary" style={TNUM}>{fmtYi(m.income)}</span>
                         <span className="w-[40px] shrink-0 text-right text-caption text-amber-400/80" style={TNUM}>{(m.profitRatio * 100).toFixed(0)}%</span>
                         <span className="w-[56px] shrink-0 text-right text-caption text-db-muted" style={TNUM}>
-                          毛利 {(m.margin * 100).toFixed(0)}%
+                          {t("fin.company.grossShort")} {(m.margin * 100).toFixed(0)}%
                         </span>
                       </div>
                     ))}

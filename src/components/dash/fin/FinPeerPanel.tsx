@@ -8,11 +8,14 @@ import { clsChg, fmtPct } from "@/lib/format";
 import { useElementSize } from "@/hooks/useElementSize";
 import { AsyncContent, TabBar } from "../SharedUI";
 import { computePeerComparison, prevPeriodFn, type PeerMetric } from "./peer-math";
+import { useI18n } from "@/i18n";
+import { labelOf, nameZh } from "@/i18n/glossary";
 
 type Mode = "table" | "radar";
-const MODE_TABS: { key: Mode; label: string }[] = [
-  { key: "radar", label: "雷达" },
-  { key: "table", label: "表格" },
+/** labelKey 而非 label: 文案在渲染处过 t()(语言态只在组件里) */
+const MODE_TABS: { key: Mode; labelKey: string }[] = [
+  { key: "radar", labelKey: "fin.peer.viewRadar" },
+  { key: "table", labelKey: "fin.peer.viewTable" },
 ];
 
 /** 数值比较条: 公司值 vs 行业均值, 相对宽度指示 */
