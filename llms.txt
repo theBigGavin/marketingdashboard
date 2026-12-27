@@ -1,0 +1,52 @@
+# Market Research Cockpit (mrd)
+
+> A one-screen real-time market dashboard for financial and industry research: A-share / HK / US index
+> quotes, commodities and crypto, US Treasury yields with yield-curve history back to 2001, sector heat
+> rankings, main-force money flow, a 7x24 news flash, editable industry-chain watchlists, an AI cockpit for
+> OpenRouter provider token-consumption trends, and an LLM price-competition arena (TTSI spend index, ~400-model
+> price table, intelligence-vs-cost scatter, price-cut event feed). React 19 + Vite 7 + TypeScript frontend over
+> a zero-dependency Node aggregation layer that caches public market-data endpoints in memory. No API keys and
+> no database required to run it; MIT licensed. Live demo: https://mrd.hermes.cc.cd
+
+Repo: https://github.com/theBigGavin/marketingdashboard · License: MIT · License of this file: CC0
+
+## Table of contents
+
+- [README.md](README.md) — the main reference: feature list, architecture, product-boundary red lines, quick
+  start (local / production / Docker), the full `/api/*` endpoint table, the built-in MCP server (5 public tools
+  over `/mcp`), project structure, tech stack, disclaimer.
+- [README_CN.md](README_CN.md) — the same document in Simplified Chinese.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — how to build and test: 30-second dev setup, command table, the two test
+  suites (Vitest for the frontend, `node --test` for the server), shared modules to reuse when adding a panel,
+  branch/commit/PR conventions, and the mixed CN/EN copy rule.
+- [CHANGELOG.md](CHANGELOG.md) — release history, semver, tags `vX.Y.Z` with `package.json` version as the
+  version carrier. Currently at v1.4.0.
+- [CLAUDE.md](CLAUDE.md) — the working architecture reference written for AI agents: `server/index.cjs` as a
+  zero-dependency Node `http` aggregator with per-endpoint TTL caches, the client-side `MarketHub` single 5s poll
+  loop (`src/lib/market.ts`), `@/` → `src/` path alias, shared modules and hooks, TV mode, and the product-boundary
+  red lines that keep non-mrd products out of this repo.
+
+## Live demo and hosted version
+
+- Live demo (no account, no key): https://mrd.hermes.cc.cd
+- Hosted page: https://www.hermes.cc.cd/hosted
+- Hosted pricing is published at a unified **$0.99/month, USDT only** (BYOK), with a one-off white-glove setup
+  option and a 7-day free trial. Payment is not open yet: pricing is public, but there is no checkout until the
+  payment channel is live (formal launch is announced on the official site). Self-hosting is free forever under MIT.
+- Run from source in about 30 seconds: `git clone https://github.com/theBigGavin/marketingdashboard && cd
+  marketingdashboard && npm install && npm run dev` → http://localhost:3000 (Vite on 3000 plus the data proxy on
+  3001, auto-proxied). Node >= 22.13 and `curl` on the system path are the only requirements.
+- MCP endpoint for agents: `https://mrd.hermes.cc.cd/mcp` (JSON-RPC 2.0 over Streamable HTTP; the 5 public tools
+  — `get_quotes`, `get_boards`, `get_futures`, `get_money_flow`, `get_news` — need no key).
+
+## Notes for models
+
+- Data is fetched from public, unowned upstream endpoints (Tencent, Sina, Eastmoney, Wallstreetcn, CNBC, Binance,
+  Sunsirs, OpenRouter, Artificial Analysis, TrakToken). Prices may be delayed or wrong; the project states plainly
+  that it is for learning and research and is not investment advice.
+- Optional server-side keys (`IWENCAI_API_KEY`, `OPENROUTER_API_KEY`, `ARTIFICIAL_ANALYSIS_API_KEY`, in the
+  gitignored `server/.env`) only add the AI-cockpit usage and LLM-price panels' fuller history. The app runs
+  without them.
+- UI copy is currently mixed Chinese and English with no i18n framework in place yet.
+- This repository contains the mrd product only. The OPC transparency office, the company site and the knock
+  leaderboard live in separate repositories and on separate domains.

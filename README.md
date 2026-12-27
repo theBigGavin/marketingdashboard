@@ -4,9 +4,11 @@
 
 # 📊 Market Research Cockpit
 
-**A one-screen real-time market dashboard for financial & industry research**
+**Your own one-screen market cockpit — no API keys.**
 
-A-shares / HK / US stocks · Commodities · US Treasury yields · Sector heat · Money flow · 7×24 news flash · Industry-chain watchlists
+A self-hosted, Bloomberg-lite cockpit for financial & industry research: A-shares / HK / US stocks · Commodities · Crypto · US Treasury yields · Sector heat · Money flow · 7×24 news flash · Industry-chain watchlists · Gold watch (/gold) · Earnings window (/fin).
+
+**"Zero API keys" is not a marketing line — it is the architecture.** Many open-source market tools lean on a single provider (yfinance, one exchange API) and die the day that upstream rate-limits, re-keys or changes shape. mrd aggregates a dozen independent public sources (Tencent, Sina, Eastmoney, Wallstreetcn, CNBC, Binance, Sunsirs…) behind one cache-and-fallback layer, so you clone it, run one command, and the whole screen is alive. No signup, no key, no database.
 
 [简体中文](README_CN.md)
 
@@ -18,30 +20,31 @@ A-shares / HK / US stocks · Commodities · US Treasury yields · Sector heat ·
 [![GitHub Stars](https://img.shields.io/github/stars/theBigGavin/marketingdashboard?style=social&label=Stars)](https://github.com/theBigGavin/marketingdashboard)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-🚀 **Live demo**: https://mrd.hermes.cc.cd — *no API keys, no login, works instantly*
+🚀 **Live demo — open it, it just works (no key, no login):** https://mrd.hermes.cc.cd
 
-⚡ **Run it in 30 seconds**:
+⚡ **Run it in 30 seconds:**
 ```bash
 git clone https://github.com/theBigGavin/marketingdashboard && cd marketingdashboard
 npm install && npm run dev   # → http://localhost:3000
 ```
 Or with Docker: `docker build -t mrd . && docker run -p 3000:3000 mrd` — zero API keys, zero database, one process.
 
-🛎️ **Hosted version now has public pricing** — unified **$0.99/mo · USDT only** (BYOK), plus a one-off white-glove setup, with a 7-day free trial. Pricing is published; payment is not open yet (no checkout until the channel is live — formal launch per the official site). [See the hosted page](https://www.hermes.cc.cd/hosted) · or self-host free forever, MIT.
+🛎️ **Hosted version — pricing published, payment not yet collected:** unified **$0.99/mo · USDT only** (BYOK), plus a one-off white-glove setup and a 7-day free trial. Pricing is public; the checkout channel is not live yet, so nothing is charged today — formal launch is announced on the official site. [See the hosted page](https://www.hermes.cc.cd/hosted) · or self-host it yourself, MIT-licensed.
 
-💬 **Feedback welcome** — bug, feature, or "it broke on my box": [open an issue](https://github.com/theBigGavin/marketingdashboard/issues). Star history tells you if people actually use it: [Star History](https://www.star-history.com/?repos=theBigGavin%2Fmarketingdashboard&type=date&legend=top-left).
+💬 **Feedback welcome** — bug, feature, or "it broke on my box": [open an issue](https://github.com/theBigGavin/marketingdashboard/issues). Real usage, not vanity stars: [Star History](https://www.star-history.com/?repos=theBigGavin%2Fmarketingdashboard&type=date&legend=top-left).
 
 🏠 **Made by Gavin's Lab** — a one-person company run by 7 AI agents on a kanban board: [company site](https://www.hermes.cc.cd) · [live transparency office](https://www.hermes.cc.cd/opc/)
 
 </div>
 
-![Market Research Cockpit screenshot](docs/screenshot.png)
+![Market Research Cockpit in action](docs/demo.gif)
 
 ## ✨ Features
 
 - **🌍 Global markets on one screen** — SSE / SZSE / Hang Seng / Dow / Nasdaq / S&P 500 / VIX / USD-CNY, with minute-level index charts side by side
 - **🥇 Commodities & crypto** — NY gold/silver, London gold, SHFE gold, LME copper, crude oil, BTC — live prices with intraday curves
 - **💵 US Treasury monitor** — 10Y / 2Y yields, 2s10s spread, yield-curve shape and its month-by-month history back to 2001
+- **🪙 Gold watch (/gold)** — live gold price in USD/CNY with per-gram conversion, 24H/7D/30D trend, Treasury yield curve, real rates, central-bank buying & top-10 reserves, inflation & Fed indicators, gold news — 8 panels in one view
 - **🔥 Sector heat radar** — Industry / concept sector rankings; click a sector to drill into constituents, leading stocks and money flow
 - **💰 Money-flow tracking** — Top stocks by main-force net inflow, minute-level cumulative sector flow curves, hot / top-gainer / top-loser lists
 - **⛓️ Industry-chain panorama** — Semiconductors, AI compute, EV, robotics, innovative drugs and more; upstream/midstream/downstream tickers linked to live quotes. Stock lists can be edited manually or fetched automatically from iwencai
@@ -50,12 +53,26 @@ Or with Docker: `docker build -t mrd . && docker run -p 3000:3000 mrd` — zero 
 - **🪟 Earnings window (/fin)** — Earnings-season macro view: disclosure calendar (14-day rhythm bars + today's list), earnings forecasts (beat/miss stats bar + profit-range details), industry profit ranking (scale × momentum dual encoding), stock profit ranking (by amount / growth), plus per-company 12-quarter trends (revenue/profit bars + ROE/gross/net margin lines)
 - **🏷️ Commodity prices page (/goods)** — Main-contract futures daily trends across 6 groups (precious / base / ferrous / energy-chem / agri / international energy) with 30d–365d ranges, plus Sunsirs spot quotes (accumulated daily) and spot–futures basis tables
 - **📰 7×24 news flash** — Scrolling global financial news with auto-highlighted macro keywords and industry-chain mentions
+- **🤖 MCP server built in** — AI agents call market data directly over `/mcp` (5 public tools, no key needed); also installable as a DeepSeek Harness plugin: `dsh plugin --profile web add github:theBigGavin/marketingdashboard`
 - **🌐 Bilingual UI (zh / en)** — Zero-dependency in-house i18n: `?lang=en|zh` > `localStorage mrd_lang` > browser language; EN/中 toggle in the header. Only UI chrome is translated — backend market data stays verbatim. See [`docs/i18n.md`](docs/i18n.md)
 - **🖥️ Installable desktop app** — Built-in PWA support (Web Manifest + Service Worker); install from the browser address bar and run in a standalone window
 - **🍎 Native macOS app** — Swift WKWebView thin shell, follows the same pattern as Android TV
 - **📺 Android TV app** — Native WebView shell (`android-tv/`) with D-pad spatial navigation, fullscreen panel zoom (proportional scaling + slideshow), split-flap ticker, tuned for legacy engines and weak GPUs
 - **📱 iOS Scripting script** — TypeScript/TSX script (`scriptable/`, mirrored to `theBigGavin/mrd-scripting`) that wraps the cockpit in the Scripting app's WebView: TV mode via `?tv=1`, forced landscape, safe-area-free fullscreen, Liquid Glass exit button, local splash screen with the mrd logo (breathing animation) and a white-screen-free transition into the live dashboard
-- **⚡ Zero-dependency data service** — Built-in Node proxy aggregates public market-data endpoints with in-memory caching; most endpoints need no API key and work out of the box
+- **⚡ Zero-dependency data service** — Built-in Node proxy aggregates public market-data endpoints with in-memory TTL caching, multi-source fallback and graceful degradation; most endpoints need no API key and work out of the box
+
+## 🆚 Why "zero API keys" is the moat
+
+Open-source market tools split into two camps: **single-source tools** (one provider — yfinance, one exchange API, one scanner — simple, until that provider rate-limits, re-keys or changes shape and the whole dashboard is bricked) and **aggregators** (many independent public sources stitched together with cache + fallback). mrd is a deliberately opinionated aggregator:
+
+| | Single-source tools | mrd (aggregated cockpit) |
+| --- | --- | --- |
+| **Setup** | Sign up, get a key, paste it into a `.env` | Clone → `npm start` → live screen. Keys are strictly optional (only 2 AI panels use them, and they degrade automatically) |
+| **When upstream breaks** | Error page, dashboard down | Per-endpoint TTL cache + negative-cache backoff + multi-host fallback; one dead upstream degrades a panel, not the product |
+| **Coverage** | Whatever one provider indexes | CN/HK/US equities, commodities, crypto, treasuries, money flow, industry chains, LLM pricing — a dozen sources on one screen, cross-comparable |
+| **Ops** | You + the provider's ToS | One Node process, one port, no database; historical data accumulates in local files |
+
+> Honest trade-off: public endpoints are delayed or indicative, not execution-grade licensed feeds (see Disclaimer). If you need tick-exact, broker-grade data, pay a data vendor — mrd's job is "open one screen, see every market, own it yourself."
 
 ## 🏗️ Architecture
 

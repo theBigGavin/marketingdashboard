@@ -4,6 +4,26 @@
 
 > 注：历史 git tag 已存在 v1.3.0 ~ v1.3.4（v1.3.2 与 package.json 对齐）；commit message 中出现过的 v1.3.5/v1.3.6 等为功能代号未同步 package.json，以 package.json 为准（故本次恢复发布节奏从 v1.4.0 起，避开代号混淆）。
 
+## [v1.5.0] - 2026-12-28
+### Added
+- **社区基建四件套（万星 P0-4，PR #21 = acaaa9c）**：
+  - `CONTRIBUTING.md`：贡献流程 + 本地 dev setup（`npm run dev` / `build` / `lint` 跑通路径）
+  - `.github/ISSUE_TEMPLATE`：`bug_report.yml` + `config.yml`，加 `PULL_REQUEST_TEMPLATE.md`
+  - 仓库根 `llms.txt`：面向 LLM 抓取的产品摘要
+  - 同步开出 12 个 good first issue（#8–#19）
+- **动态演示 `docs/demo.gif`（e155cb5，随 PR #7 入库）**：首屏静态截图替换为 960×473 无限循环演示
+
+### Docs
+- **README 英文定位重写（万星 P0-3/P0-5，PR #7 = e155cb5）**：hero 改为 self-hosted one-screen market cockpit（Bloomberg-lite 口径）；核心差异点收敛到 **zero API keys**；新增 "Why zero API keys is the moat" 对比段；30 秒安装命令上移进 hero
+- **托管定价口径对齐 1218 台账（f1eb415 / 442477a）**：README / README_CN 托管版统一为 **0.99 美元/月 · 仅收 USDT**（BYOK + 一次性白手套部署 + 7 天免费试用；收款通道开通前不收款不接受预定）
+
+### Fixed
+- **东财行情主机回退链（2d71054）**：push2delay 断链时行情与板块资金流分钟曲线自动回退 push2delay2 / push2test，不再直接失败
+- **板块/个股资金流四端点多源回退 + 陈旧数据降级（7f99010）**：上游断裂只降级对应面板，不再整产品 502
+- **黄金页稳定性（70ce530）**：黄金测试夹具显式 bump mtime —— `latestGoldFile` 按 mtime 取最新，同秒写入会让旧价胜出（部署中复现）
+- **设计 token 基座（1dd1359 / 97e7900）**：建立共享 design-token，各面板颜色 / 间距 / 组件样式收口到一处，不再各面板各写一套
+- **运行时与质量加固（3e8896e / 49ca5f1）**：Vite CLI 启动参数透传、运行时兼容加固、前端质量巡检、依赖安全更新
+
 ## [v1.4.0] - 2026-08-30
 ### Added
 - **MCP Server Phase 1.5（02b294b）**：MCP server 嵌入同一 Node.js 进程，零新增依赖，复用共享 cached() 内存缓存
