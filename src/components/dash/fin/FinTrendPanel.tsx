@@ -10,14 +10,18 @@ import { useElementSize } from "@/hooks/useElementSize";
 import { AsyncContent, TabBar } from "../SharedUI";
 import { computeChart, GRID, ZERO, AXIS, CROSSHAIR, SEG_COLORS, type ChartTab } from "./chart-math";
 import { CHART_BG, SERIES, TOOLTIP_BG } from "@/lib/colors";
+import { useI18n } from "@/i18n";
+import { labelOf, nameZh } from "@/i18n/glossary";
 
-const TABS: { key: ChartTab; label: string }[] = [
-  { key: "perf", label: "业绩" },
-  { key: "quality", label: "质量" },
-  { key: "leverage", label: "杠杆与回报" },
+/** labelKey 而非 label: 文案在渲染处过 t()(语言态只在组件里) */
+const TABS: { key: ChartTab; labelKey: string }[] = [
+  { key: "perf", labelKey: "fin.trend.metricPerf" },
+  { key: "quality", labelKey: "fin.trend.metricQuality" },
+  { key: "leverage", labelKey: "fin.trend.metricLeverage" },
 ];
 
 function TrendChart({ reports, tab, mainopHistory }: { reports: FinanceReport[]; tab: ChartTab; mainopHistory: FinanceMain["mainopHistory"] }) {
+  const { t } = useI18n();
   const { ref: boxRef, size } = useElementSize();
   const [hover, setHover] = useState(-1);
 
@@ -33,27 +37,27 @@ function TrendChart({ reports, tab, mainopHistory }: { reports: FinanceReport[];
     chart.mode === "perf"
       ? [
           ...chart.segNames.map((name, i) => ({
-            label: name,
+            label: labelOf(name),
             cls: "h-[7px] w-3 rounded-sm",
             style: { background: SEG_COLORS[i] },
           })),
           ...(chart.hasFallback
-            ? [{ label: "全量(未披露主营)", cls: "h-[7px] w-3 rounded-sm", style: { background: "repeating-linear-gradient(45deg, #94a3b8 0 1px, #475569 1px 3px)" } }]
+            ? [{ label: t("fin.trend.allScope"), cls: "h-[7px] w-3 rounded-sm", style: { background: "repeating-linear-gradient(45deg, #94a3b8 0 1px, #475569 1px 3px)" } }]
             : []),
-          { label: "营收同比", cls: "w-4 border-t-2 border-dashed border-sky-400" },
-          { label: "净利同比", cls: "w-4 border-t-2 border-rose-400" },
-          { label: "合计净利", cls: "h-[6px] w-[6px] rotate-45 rounded-[1px] bg-cyan-400" },
+          { label: t("fin.trend.revenueYoy"), cls: "w-4 border-t-2 border-dashed border-sky-400" },
+          { label: t("fin.trend.profitYoy"), cls: "w-4 border-t-2 border-rose-400" },
+          { label: t("fin.trend.netProfitTotal"), cls: "h-[6px] w-[6px] rotate-45 rounded-[1px] bg-cyan-400" },
         ]
       : chart.mode === "quality"
         ? chart.series.map((s) => ({
-            label: s.key === "roe" ? "ROE" : s.key === "grossMargin" ? "毛利率" : "净利率",
+            label: s.key === "roe" ? "ROE" : s.key === "grossMargin" ? t("fin.company.grossMargin") : t("fin.company.netMargin"),
             cls: "w-4 border-t-2",
             style: { borderColor: s.color, borderStyle: s.dash ? "dashed" : "solid" },
           }))
         : [
-            { label: "资产负债率", cls: "h-[7px] w-3 rounded-sm bg-amber-400/60" },
+            { label: t("fin.company.debtRatio"), cls: "h-[7px] w-3 rounded-sm bg-amber-400/60" },
             { label: "ROIC", cls: "w-4 border-t-2 border-cyan-400" },
-            { label: "每股OCF", cls: "w-4 border-t-2 border-dashed border-emerald-400" },
+            { label: t("fin.company.ocfPerShare"), cls: "w-4 border-t-2 border-dashed border-emerald-400" },
           ];
 
   // 悬停数值行(按模式): 业绩 = 各主营收入+同比+利润
@@ -69,33 +73,33 @@ function TrendChart({ reports, tab, mainopHistory }: { reports: FinanceReport[];
               ? [
                   <span key="full" className="flex items-center gap-1.5 text-db-tertiary" style={TNUM}>
                     <span className="inline-block h-[6px] w-2 rounded-sm" style={{ background: "repeating-linear-gradient(45deg, #94a3b8 0 1px, #475569 1px 3px)" }} />
-                    全量营收 <b className="text-db-primary">{fmtYi(p.fullRev ?? 0)}</b>
-                    <span className="text-db-muted">全量净利 {fmtYi(p.fullNet ?? 0)}</span>
-                    <i className="not-italic text-micro text-db-muted">未披露主营构成</i>
+                    {t("fin.trend.fullRev")} <b className="text-db-primary">{fmtYi(p.fullRev ?? 0)}</b>
+                    <span className="text-db-muted">{t("fin.trend.fullNet")} {fmtYi(p.fullNet ?? 0)}</span>
+                    <i className="not-italic text-micro text-db-muted">{t("fin.company.segmentUnknown")}</i>
                   </span>,
                 ]
               : []),
             ...(p.fallback ? [] : p.segs.map((s, si) => (
               <span key={s.name} className="flex items-center gap-1.5 text-db-tertiary" style={TNUM}>
                 <span className="inline-block h-[6px] w-2 rounded-sm" style={{ background: SEG_COLORS[si] }} />
-                {s.name} <b className="text-db-primary">{fmtYi(s.income)}</b>
+                {nameZh(s.name)} <b className="text-db-primary">{fmtYi(s.income)}</b>
                 {p.yoy[si] != null && <i className={`not-italic ${clsChg(p.yoy[si]!)}`}>{fmtPct(p.yoy[si]!)}</i>}
-                <span className="text-db-muted">利 {fmtYi(s.profit)}</span>
+                <span className="text-db-muted">{t("fin.trend.profitShort")} {fmtYi(s.profit)}</span>
               </span>
             ))),
             ...(p.fallback ? [] : [
               <span key="other" className="flex items-center gap-1.5 text-db-tertiary" style={TNUM}>
                 <span className="inline-block h-[6px] w-2 rounded-sm" style={{ background: SEG_COLORS[SEG_COLORS.length - 1] }} />
-                其他 <b className="text-db-primary">{fmtYi(p.other.income)}</b>
-                <span className="text-db-muted">利 {fmtYi(p.other.profit)}</span>
+                {t("fin.trend.other")} <b className="text-db-primary">{fmtYi(p.other.income)}</b>
+                <span className="text-db-muted">{t("fin.trend.profitShort")} {fmtYi(p.other.profit)}</span>
               </span>,
             ]),
             ...(p.totalNet != null
               ? [
                   <span key="total" className="flex items-center gap-1.5 text-db-tertiary" style={TNUM}>
-                    合计净利
+                    {t("fin.trend.netProfitTotal")}
                     <b className={p.totalNet >= 0 ? "text-cyan-400" : "text-rose-400"}>{fmtYi(p.totalNet)}</b>
-                    {p.totalNet < 0 && <i className="not-italic text-micro text-db-muted">主营外亏空</i>}
+                    {p.totalNet < 0 && <i className="not-italic text-micro text-db-muted">{t("fin.trend.mainDeficit")}</i>}
                   </span>,
                 ]
               : []),
@@ -108,13 +112,13 @@ function TrendChart({ reports, tab, mainopHistory }: { reports: FinanceReport[];
           return chart.mode === "quality"
             ? [
                 <span key="r" className="text-db-tertiary" style={TNUM}>ROE <b className="text-db-primary">{f.roe.toFixed(1)}%</b></span>,
-                <span key="g" className="text-db-tertiary" style={TNUM}>毛利率 <b className="text-db-primary">{f.grossMargin.toFixed(1)}%</b></span>,
-                <span key="n" className="text-db-tertiary" style={TNUM}>净利率 <b className="text-db-primary">{f.netMargin.toFixed(1)}%</b></span>,
+                <span key="g" className="text-db-tertiary" style={TNUM}>{t("fin.company.grossMargin")} <b className="text-db-primary">{f.grossMargin.toFixed(1)}%</b></span>,
+                <span key="n" className="text-db-tertiary" style={TNUM}>{t("fin.company.netMargin")} <b className="text-db-primary">{f.netMargin.toFixed(1)}%</b></span>,
               ]
             : [
-                <span key="d" className="text-db-tertiary" style={TNUM}>资产负债率 <b className="text-db-primary">{f.debtRatio.toFixed(1)}%</b></span>,
+                <span key="d" className="text-db-tertiary" style={TNUM}>{t("fin.company.debtRatio")} <b className="text-db-primary">{f.debtRatio.toFixed(1)}%</b></span>,
                 <span key="r" className="text-db-tertiary" style={TNUM}>ROIC <b className="text-db-primary">{f.roic.toFixed(1)}%</b></span>,
-                <span key="o" className="text-db-tertiary" style={TNUM}>每股OCF <b className="text-db-primary">{f.ocfPerShare.toFixed(2)}</b></span>,
+                <span key="o" className="text-db-tertiary" style={TNUM}>{t("fin.company.ocfPerShare")} <b className="text-db-primary">{f.ocfPerShare.toFixed(2)}</b></span>,
               ];
         })()
     : null;
@@ -278,7 +282,7 @@ function TrendChart({ reports, tab, mainopHistory }: { reports: FinanceReport[];
                   strokeOpacity={0.5}
                 />
                 <text x={W - chart.R + 4} y={l.labelY + 3} fontSize={10} fill={l.s.color} style={TNUM}>
-                  {l.s.name} {l.s.lastV.toFixed(1)}
+                  {l.s.key === "roe" ? "ROE" : l.s.key === "grossMargin" ? t("fin.trend.seriesGross") : t("fin.trend.seriesNet")} {l.s.lastV.toFixed(1)}
                 </text>
               </g>
             ))}
@@ -346,6 +350,7 @@ function TrendChart({ reports, tab, mainopHistory }: { reports: FinanceReport[];
 
 /** 公司趋势: 业绩(主营构成堆叠柱+同比线+合计净利) | 质量(ROE/毛利率/净利率) | 杠杆与回报(资产负债率/ROIC/每股OCF) */
 export function FinTrendPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const [tab, setTab] = useState<ChartTab>("perf");
   const { company } = useFin();
   const { data, error, loading, retry } = useFinMain(company.code);
@@ -354,11 +359,11 @@ export function FinTrendPanel({ className = "", ...zoomProps }: { className?: st
     <Panel
       className={className}
       {...zoomProps}
-      title="公司趋势"
+      title={t("fin.trend.title")}
       icon={<TrendingUp size={14} />}
       accent={SERIES[0]}
       right={
-        <TabBar tabs={TABS} active={tab} onChange={setTab} accent="cyan" />
+        <TabBar tabs={TABS.map((x) => ({ key: x.key, label: t(x.labelKey) }))} active={tab} onChange={setTab} accent="cyan" />
       }
     >
       {!company.code ? (
@@ -370,11 +375,11 @@ export function FinTrendPanel({ className = "", ...zoomProps }: { className?: st
             ))}
           </div>
           <div className="absolute inset-0 flex items-center justify-center text-body text-db-faint">
-            ← 先在左侧选择公司
+            {t("fin.trend.pickHint")}
           </div>
         </div>
       ) : (
-        <AsyncContent loading={loading} error={error} empty={!!data && data.reports.length === 0} emptyMessage="暂无财报数据" onRetry={retry}>
+        <AsyncContent loading={loading} error={error} empty={!!data && data.reports.length === 0} emptyMessage={t("fin.company.noData")} onRetry={retry}>
           {data && data.reports.length > 0 && <TrendChart reports={data.reports} mainopHistory={data.mainopHistory} tab={tab} />}
         </AsyncContent>
       )}

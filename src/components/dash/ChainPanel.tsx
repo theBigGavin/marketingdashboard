@@ -101,14 +101,14 @@ export function ChainPanel({ className = "", ...zoomProps }: { className?: strin
   const submitEditor = async () => {
     if (!editor || parseState.loading) return;
     const name = editor.name.trim(), contentText = editor.content.trim();
-    if (!name || !contentText) { setParseState({ loading: false, error: "请填写产业链标题并粘贴问财内容。", warnings: [] }); return; }
+    if (!name || !contentText) { setParseState({ loading: false, error: t("chain.errFillAll"), warnings: [] }); return; }
     setParseState({ loading: true, error: "", warnings: [] });
     try {
       const parsed = await api.parseChain(name, contentText);
       if (editor.mode === "add") {
         // 创建新自定义链(纯函数)
         const newChain: Chain = buildChainFromParse(name, parsed);
-        if (newChain.segments.length === 0) throw new Error("未解析出有效环节，请检查内容格式");
+        if (newChain.segments.length === 0) throw new Error(t("chain.errName"));
         const next = [...customChains, newChain];
         setCustomChains(next);
         saveJson(CUSTOM_CHAINS_KEY, next);

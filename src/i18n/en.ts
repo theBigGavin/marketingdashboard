@@ -537,6 +537,17 @@ export const en = {
   "fin.fc.increaseLoss": "Wider loss",
   "fin.noFinData": "No financial data",
 
+  /* ── S5: trend/peer panel gaps (legend short names, metric column names) ── */
+  "fin.trend.profitShort": "Profit",
+  "fin.trend.seriesGross": "GM",
+  "fin.trend.seriesNet": "Net",
+  "fin.peer.totalCompanies": "{n} companies",
+  "fin.peer.mNp": "Net profit",
+  "fin.peer.mPy": "Net profit growth",
+  "fin.peer.mRy": "Revenue growth",
+  "fin.peer.mRoe": "ROE",
+  "fin.peer.mEps": "EPS",
+
   /* ── S5: chain segment badge marks ── */
   "chain.segMarkUp": "U",
   "chain.segMarkMid": "M",

@@ -563,6 +563,17 @@ export const zh = {
   "fin.trend.fullRev": "全量营收",
   "fin.trend.fullNet": "全量净利",
 
+  /* ── S5: 趋势/同业面板补齐(图例短名、指标列名) ── */
+  "fin.trend.profitShort": "利",
+  "fin.trend.seriesGross": "毛利",
+  "fin.trend.seriesNet": "净利",
+  "fin.peer.totalCompanies": "共 {n} 家",
+  "fin.peer.mNp": "净利",
+  "fin.peer.mPy": "净利增速",
+  "fin.peer.mRy": "营收增速",
+  "fin.peer.mRoe": "ROE",
+  "fin.peer.mEps": "EPS",
+
   /* ── S5: chain segment badge marks ── */
   "chain.segMarkUp": "上",
   "chain.segMarkMid": "中",
