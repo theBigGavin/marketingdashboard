@@ -6,6 +6,12 @@ module.exports = function createSina(ctx) {
   const { cache, cacheSet, cached, entry, failEntry, quoteBackoff, TTLS } = ctx;
 
   /* ---------------- 新浪 7x24 快讯 ---------------- */
+  // 新浪时间串是北京时间且不带时区 → 毫秒时间戳; 解析不了返回 null
+  const bjTs = (t) => {
+    const ms = Date.parse(`${String(t).replace(" ", "T")}+08:00`);
+    return Number.isFinite(ms) ? ms : null;
+  };
+
   function parseNewsItem(it) {
     const raw = it.rich_text || "";
     const m = raw.match(/^【(.+?)】([\s\S]*)$/);
@@ -14,6 +20,7 @@ module.exports = function createSina(ctx) {
       title: m ? m[1] : "",
       content: m ? m[2] : raw,
       time: it.create_time,
+      ts: bjTs(it.create_time),
     };
   }
 
@@ -36,6 +43,7 @@ module.exports = function createSina(ctx) {
         title: it.title || "",
         content: (it.content_text || it.content || "").replace(/<[^>]+>/g, ""),
         time: fmt(it.display_time),
+        ts: it.display_time ? it.display_time * 1000 : null,
       }));
   }
 
