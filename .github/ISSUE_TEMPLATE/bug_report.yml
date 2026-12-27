@@ -1,0 +1,109 @@
+name: Bug report
+description: Something is wrong — a panel shows stale or impossible prices, an endpoint 500s, the layout breaks
+title: "[bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Market data comes from public upstream endpoints that change format and go down without warning,
+        so "the price looks wrong" is often an upstream problem. Saying **when** you saw it and **which
+        panel** helps a lot.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: What went wrong, and which page and panel it happened on (`/`, `/ai`, `/goods`, `/fin`).
+      placeholder: |
+        The US Treasury panel on the market cockpit showed the 10Y yield frozen at 4.12% for about 20
+        minutes during trading hours, while other panels kept updating.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The shortest path you know to trigger it. Include the ticker or sector code if relevant.
+      placeholder: |
+        1. Run `npm install && npm run dev`
+        2. Open http://localhost:3000
+        3. Look at the US Treasury panel
+        4. Wait 5 minutes without interacting
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected to see instead.
+      placeholder: The 10Y yield should refresh every 5s like the index quotes.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Where did you see it?
+      options:
+        - Hosted demo (https://mrd.hermes.cc.cd)
+        - Self-hosted (npm start / built dist)
+        - Local development (npm run dev)
+        - Docker
+        - macOS desktop app
+        - Android TV app
+        - iOS Scripting script
+        - MCP client (calling /mcp)
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "Ubuntu 24.04 / macOS 26.1 / Windows 11 / Android TV 12"
+    validations:
+      required: true
+
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      description: "Only relevant if you are self-hosting or developing — `node -v`. The hosted demo needs nothing from you."
+      placeholder: "v22.13.0"
+    validations:
+      required: false
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: Including in-app WebViews (macOS WKWebView, Android TV WebView) where applicable.
+      placeholder: "Chrome 141 / Safari 26 / Firefox 140"
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or console output
+      description: |
+        Drag and drop to attach. A screenshot of the panel, plus any browser console errors or server-side
+        log lines, is usually enough to identify the cause. You can also paste the tail of `http://<host>/api/stats`
+        (request / upstream-fetch / 429 counters) if the problem looks like data not refreshing.
+      render: shell
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        ---
+        Thanks. This is a one-person project — issues are read, but response time varies.
