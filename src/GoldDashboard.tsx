@@ -117,7 +117,7 @@ function GoldHeroPanel({ className = "", ...zoomProps }: { className?: string } 
               <div className="rounded border border-db-border/30 bg-db-subtle/20 px-2 py-1.5">
                 <div className="text-meta text-db-muted">CNY/oz</div>
                 <div className="text-metric-lg font-semibold" style={{ ...TNUM, color: g.cny != null ? "#fde68a" : "#64748b" }}>
-                  {g.cny != null ? `¥${g.cny.toLocaleString("zh-CN", { maximumFractionDigits: 0 })}` : "——"}
+                  {g.cny != null ? `¥${g.cny.toLocaleString(numberLocale(), { maximumFractionDigits: 0 })}` : "——"}
                 </div>
               </div>
             </div>
@@ -241,7 +241,7 @@ function GoldTrendPanel({ className = "", ...zoomProps }: { className?: string }
                     <g transform={`translate(${Math.min(Math.max(hInfo.x - 55, 0), chart.W - 130)},${Math.max(chart.PT, hInfo.y - 42)})`}>
                       <rect width={130} height={34} rx={4} fill="#0f172a" stroke="#f5c54255" />
                       <text x={8} y={14} fontSize={9} fill="#94a3b8">
-                        {new Date(hInfo.t).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
+                        {new Date(hInfo.t).toLocaleString(numberLocale(), { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
                       </text>
                       <text x={8} y={27} fontSize={11} fontWeight={600} fill="#fde68a" style={TNUM}>
                         ${hInfo.p.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
@@ -572,7 +572,7 @@ function GoldCbTopPanel({ className = "", ...zoomProps }: { className?: string }
                   <div className="h-full rounded-sm" style={{ width: `${Math.max(r.pct, 1)}%`, background: `linear-gradient(90deg, ${GOLD_DIM}, ${GOLD})` }} />
                 </div>
                 <div className="w-[64px] shrink-0 text-right text-body font-semibold text-db-secondary" style={TNUM}>
-                  {r.tonnes.toLocaleString("zh-CN", { maximumFractionDigits: 0 })}
+                  {r.tonnes.toLocaleString(numberLocale(), { maximumFractionDigits: 0 })}
                 </div>
               </div>
             ))}

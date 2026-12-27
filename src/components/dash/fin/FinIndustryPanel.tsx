@@ -9,6 +9,7 @@ import { TNUM, fmtYi } from "./utils";
 import { useElementSize } from "@/hooks/useElementSize";
 import { AsyncContent, TabBar } from "../SharedUI";
 import { GRID, AXIS, FLAT, SERIES, UP, DOWN } from "@/lib/colors";
+import { fmtUnit } from "@/lib/format";
 import { useI18n } from "@/i18n";
 
 const NAME_W = 64; // 行业名列宽
@@ -221,7 +222,7 @@ export function FinIndustryPanel({ className = "", ...zoomProps }: { className?:
                 <g key={v}>
                   <line x1={chart.X(v)} y1={4} x2={chart.X(v)} y2={chart.H - AXIS_H} stroke={GRID} strokeWidth={1} />
                   <text x={chart.X(v)} y={chart.H - 5} fontSize={8} fill={AXIS} textAnchor="middle" style={TNUM}>
-                    {(v / 1e8).toLocaleString("zh-CN", { maximumFractionDigits: 0 })}亿
+                    {fmtUnit(v / 1e8, 0, "亿", true)}
                   </text>
                 </g>
               ))}

@@ -6,7 +6,7 @@ import { usePolling } from "@/hooks/usePolling";
 import { api, type Board } from "@/lib/api";
 import { POLL } from "@/lib/intervals";
 import { clsChg, fmtPct, fmtYuan, hexChg } from "@/lib/format";
-import { boardScopeSummary, groupBoardsByScope, pctRankNote } from "@/lib/board-taxonomy";
+import { groupBoardsByScope, pctRankNote } from "@/lib/board-taxonomy";
 import { isTv } from "@/lib/tv";
 import { TabBar } from "./SharedUI";
 import { useI18n } from "@/i18n";
@@ -74,16 +74,28 @@ export function SectorPanel({ className = "", ...zoomProps }: { className?: stri
   const filtered = useMemo(() => boards?.filter((b) => !q || b.name.includes(q)), [boards, q]);
   // 分层: 先按口径/层级分组, 组内才允许按涨跌幅比较(单层级榜单只有 1 组 → 渲染与原先一致);
   // 比较条基准 maxAbs 也按组算, 避免跨层级用同一根标尺
+  // 口径摘要在渲染处组装: 组名过 labelOf, 模板走 t()(en 下 "3 个" → "3"、"(分层展示)" 有译文),
+  // zh 输出与 boardScopeSummary() 的硬编码原文逐字节一致
   const { groups, scopeLine } = useMemo(() => {
     if (!filtered) return { groups: null, scopeLine: "" };
+    const gs = groupBoardsByScope(filtered);
+    const line = gs.length
+      ? gs.length === 1
+        ? t("board.summary.single", { label: labelOf(gs[0].label), n: gs[0].items.length })
+        : t("board.summary.detail", {
+            detail: gs
+              .map((g) => t("board.summary.part", { label: labelOf(g.label), n: g.items.length }))
+              .join(" + "),
+          })
+      : "";
     return {
-      groups: groupBoardsByScope(filtered).map((g) => ({
+      groups: gs.map((g) => ({
         ...g,
         maxAbs: Math.max(...g.items.map((b) => Math.abs(b.pct)), 0.01),
       })),
-      scopeLine: boardScopeSummary(filtered),
+      scopeLine: line,
     };
-  }, [filtered]);
+  }, [filtered, t]);
 
   // 榜单/搜索变化时轮播索引归零(render-time 派生态调整)
   const filterKey = `${kind}|${dir}|${q}`;
@@ -168,7 +180,7 @@ export function SectorPanel({ className = "", ...zoomProps }: { className?: stri
           {/* 口径行: 明确写出榜单口径/层级与排序方式(不跨层级混排, 也不偷改口径) */}
           <div className="px-2 pb-1 text-meta leading-4 text-db-muted">
             <span className="text-db-tertiary">{t("sector.caliber")} </span>
-            <span className="text-db-secondary">{labelOf(scopeLine) || (kind === "01" ? t("sector.swIndustry") : t("sector.concept"))}</span>
+            <span className="text-db-secondary">{scopeLine || (kind === "01" ? t("sector.swIndustry") : t("sector.concept"))}</span>
             <span className="mx-1 text-db-border">·</span>
             <span>{labelOf(pctRankNote(dir))}</span>
             <span className="mx-1 text-db-border">·</span>

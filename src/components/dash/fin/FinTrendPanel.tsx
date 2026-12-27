@@ -5,7 +5,7 @@ import { useFinMain } from "./useFinData";
 import { type FinanceMain, type FinanceReport } from "@/lib/api";
 import { useFin } from "./FinContext";
 import { TNUM, quarterLabel, fmtYi } from "./utils";
-import { clsChg, fmtPct } from "@/lib/format";
+import { clsChg, fmtPct, unit } from "@/lib/format";
 import { useElementSize } from "@/hooks/useElementSize";
 import { AsyncContent, TabBar } from "../SharedUI";
 import { computeChart, GRID, ZERO, AXIS, CROSSHAIR, SEG_COLORS, type ChartTab } from "./chart-math";
@@ -158,7 +158,7 @@ function TrendChart({ reports, tab, mainopHistory }: { reports: FinanceReport[];
               <g key={i}>
                 <line x1={L} y1={t.y} x2={W - chart.R} y2={t.y} stroke={GRID} strokeWidth={1} />
                 <text x={L - 3} y={t.y + 3} fontSize={9} fill={CROSSHAIR} textAnchor="end" style={TNUM}>
-                  {(t.m / 1e8).toFixed(0)}亿
+                  {unit(t.m / 1e8, "亿")}
                 </text>
               </g>
             ))

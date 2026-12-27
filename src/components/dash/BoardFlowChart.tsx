@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { BoardFlow } from "@/lib/api";
-import { TNUM } from "@/lib/format";
+import { TNUM, unit } from "@/lib/format";
 import { useElementSize } from "@/hooks/useElementSize";
 import { GRID, ZERO, AXIS, CROSSHAIR, FLAT } from "@/lib/colors";
 import { useI18n } from "@/i18n";
@@ -116,7 +116,7 @@ export function BoardFlowChart({ flows, progress = 1, labelMode = "end", selecte
             {chart.ticks.map((t, i) => (
               <g key={i}>
                 <line x1={PLOT_LEFT} y1={t.y} x2={chart.W - chart.labelW - PLOT_INSET} y2={t.y} stroke={GRID} strokeWidth={1} />
-                <text x={AXIS_TEXT_X} y={t.y + 3} fontSize={9} fill={CROSSHAIR} style={TNUM}>{(t.v / 1e8).toFixed(0)}亿</text>
+                <text x={AXIS_TEXT_X} y={t.y + 3} fontSize={9} fill={CROSSHAIR} style={TNUM}>{unit(t.v / 1e8, "亿")}</text>
               </g>
             ))}
             <line x1={PLOT_LEFT} y1={chart.Y(0)} x2={chart.W - chart.labelW - PLOT_INSET} y2={chart.Y(0)} stroke={ZERO} strokeWidth={1} />
