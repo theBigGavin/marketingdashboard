@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from "react";
-import { ZoomIn, ZoomOut } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Check, Link2, ZoomIn, ZoomOut } from "lucide-react";
+import { isPanelHash, panelAnchor, panelLink } from "@/lib/panel-link";
 import { isTv } from "@/lib/tv";
 import { ZoomCtx } from "./ZoomCtx";
 
@@ -19,6 +20,42 @@ interface PanelProps extends PanelZoomProps {
   accent?: string;
 }
 
+/** 复制本面板深链; 复制成功后图标短暂变为对勾 */
+function CopyPanelLink({ panelId }: { panelId: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+  const copy = async () => {
+    const link = panelLink(panelId, window.location);
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+    } catch {
+      // 非安全上下文(局域网 http)没有 clipboard API: 弹窗让用户手动复制
+      window.prompt("复制面板链接", link);
+    }
+  };
+  const label = copied ? "已复制" : "复制面板链接";
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      title={label}
+      aria-label={label}
+      className={`flex h-[22px] w-[22px] items-center justify-center rounded border transition-colors ${
+        copied
+          ? "border-cyan-500/60 bg-cyan-500/10 text-cyan-300"
+          : "border-db-border/60 bg-db-subtle/40 text-db-tertiary hover:border-cyan-500/60 hover:text-cyan-300"
+      }`}
+    >
+      {copied ? <Check size={12} /> : <Link2 size={12} />}
+    </button>
+  );
+}
+
 /** 驾驶舱面板容器 — 终端风格 */
 export function Panel({
   title,
@@ -32,6 +69,12 @@ export function Panel({
   isZoomed = false,
   onToggleZoom,
 }: PanelProps) {
+  // 打开深链时滚动到目标面板(窄屏下面板纵向堆叠, 目标可能在首屏之外)
+  useEffect(() => {
+    if (panelId && isPanelHash(window.location.hash, panelId)) {
+      document.getElementById(panelAnchor(panelId))?.scrollIntoView({ block: "start" });
+    }
+  }, [panelId]);
   // TV: 放大 = 全屏浮层(兄弟面板尺寸不变, 零重排; 老电视GPU上整屏reflow是缩放卡顿主因)
   const tvOverlay = isTv && isZoomed;
   // 记录放大前的原始尺寸(state, 带相等守卫防循环), 浮层用 CSS zoom 按同比例放大内容
@@ -66,6 +109,7 @@ export function Panel({
     <>
       {tvOverlay && <div className="fixed left-0 right-0 top-0 bottom-0 z-[55] bg-black/70" />}
       <section
+        id={panelId ? panelAnchor(panelId) : undefined}
         ref={measureRef}
         style={overlayStyle}
         className={`flex min-h-0 flex-col rounded-md border bg-db-panel/90 shadow-[0_0_24px_rgba(0,0,0,0.35)] backdrop-blur transition-all duration-300 ${
@@ -128,6 +172,7 @@ export function Panel({
           <h2 className="min-w-0 flex-1 truncate text-panel-title font-semibold tracking-wide text-db-primary">{title}</h2>
           <div className="flex shrink-0 items-center gap-2">
             {right}
+            {panelId && !isTv && <CopyPanelLink panelId={panelId} />}
             {panelId && onToggleZoom && (
               <button
                 type="button"
