@@ -119,6 +119,7 @@ export interface NewsItem {
   title: string;
   content: string;
   time: string;
+  ts?: number | null; // 发布时间(毫秒), 缺失时只能显示 time
 }
 
 export interface Treasury {
@@ -504,6 +505,7 @@ async function directNews(size: number): Promise<NewsItem[]> {
       title: it.title || "",
       content: (it.content_text || it.content || "").replace(/<[^>]+>/g, ""),
       time: fmt(it.display_time),
+      ts: it.display_time ? it.display_time * 1000 : null,
     }));
 }
 

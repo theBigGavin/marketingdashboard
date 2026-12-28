@@ -207,6 +207,10 @@ export const zh = {
   "news.tag.macro": "宏观",
   "news.tag.policy": "政策",
   "news.autoScroll": "自动滚动 · {n}条",
+  "news.time.now": "刚刚",
+  "news.time.min": "{n}分钟前",
+  "news.time.hour": "{n}小时前",
+  "news.time.day": "{n}天前",
 
   /* ── 大宗商品 / 美债 / 现货 / 现期基差 / 商品趋势 ── */
   "commodity.title": "大宗商品",

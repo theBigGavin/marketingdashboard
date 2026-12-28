@@ -209,6 +209,10 @@ export const en = {
   "news.tag.macro": "Macro",
   "news.tag.policy": "Policy",
   "news.autoScroll": "Auto-scroll · {n} items",
+  "news.time.now": "just now",
+  "news.time.min": "{n} min ago",
+  "news.time.hour": "{n} h ago",
+  "news.time.day": "{n} d ago",
 
   /* ── Commodities / Treasuries / spot / basis / goods trend ── */
   "commodity.title": "Commodities",

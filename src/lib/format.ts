@@ -1,6 +1,6 @@
 /** 格式化与涨跌配色(中国市场: 涨红 / 跌绿) */
 
-import { getLang, numberLocale } from "@/i18n";
+import { getLang, numberLocale, t } from "@/i18n";
 import { UP, DOWN, FLAT } from "./colors";
 
 /** 等宽数字样式片段, 各面板统一使用 */
@@ -97,4 +97,13 @@ export const fmtPrice = (v: number) => {
 export const fmtTime = (t: string) => {
   const m = t.match(/(\d{2}):(\d{2})/);
   return m ? `${m[1]}:${m[2]}` : t;
+};
+
+/** 毫秒时间戳 -> "刚刚" / "3分钟前" / "2小时前" / "1天前"; 比 now 略新(时钟误差)也算刚刚 */
+export const relTime = (ts: number, now: number) => {
+  const min = Math.floor((now - ts) / 60000);
+  if (min < 1) return t("news.time.now");
+  if (min < 60) return t("news.time.min", { n: min });
+  if (min < 1440) return t("news.time.hour", { n: Math.floor(min / 60) });
+  return t("news.time.day", { n: Math.floor(min / 1440) });
 };
