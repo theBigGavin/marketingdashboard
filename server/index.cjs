@@ -12,6 +12,7 @@ const { bjToday, readHistory, writeHistory } = require("./lib/persist.cjs");
 const { createCache } = require("./lib/cache.cjs");
 const createFetchAny = require("./lib/fetch-any.cjs");
 const createLastGood = require("./lib/last-good.cjs");
+const { createLeadsLimiter } = require("./lib/leads-limit.cjs");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // 分钟线缓存 TTL: 常规 5s(与报价中心同频); 汇率(wh*)降频 2min —
@@ -515,6 +516,7 @@ function makeLimiter(windowMs, max) {
 // 办公室 NAT 出口 IP; 上游安全由 TTL 缓存 + 失败退避保证, 限流只兜恶意突发
 const apiLimiter = makeLimiter(60 * 1000, 2400);
 const protectedLimiter = makeLimiter(60 * 1000, 30); // 私有 key 端点: 每 IP 每分钟 30 次, 防脚本刷配额
+const leadsLimiter = createLeadsLimiter(); // /api/leads POST: 每 IP 每小时 10 次
 
 // 读取 POST body, 超过 limit 字节即停止累积({ tooBig: true }), 防止无限读入
 function readBodyWithLimit(req, limit) {
@@ -567,6 +569,15 @@ const server = http.createServer(async (req, res) => {
         stats.blocked++;
         send(res, 429, { ok: false, error: "too many requests" }, cors);
         return;
+      }
+      // /api/leads POST: 每 IP 每小时 10 次, 防止脚本刷预注册
+      if (u.pathname === "/api/leads" && req.method === "POST") {
+        const leadLimit = leadsLimiter.check(ip);
+        if (!leadLimit.allowed) {
+          stats.blocked++;
+          send(res, 429, { ok: false, error: "too many requests" }, { ...cors, "Retry-After": String(leadLimit.retryAfterSec) });
+          return;
+        }
       }
       // 私有 API key 端点: 跨源请求直接拒绝, 防止被刷配额
       if (PROTECTED_ROUTES.has(u.pathname) && !isSameOrigin(req)) {
