@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Layers } from "lucide-react";
 import { Panel, type PanelZoomProps } from "./Panel";
 import { QuoteRow } from "./QuoteRow";
@@ -18,6 +18,7 @@ const ROTATE_MS = 10000;
 const MAX_BOARD_ROWS = isTv ? 40 : 200;
 // 成分股侧栏行数上限: 每个 QuoteRow 带 2 个 Observer + 3 个轮询 hook, 行数直接决定定时器规模
 const MAX_STOCK_ROWS = 100;
+const FOCUSABLE_SELECTOR = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function BoardRow({ b, maxAbs, active, onClick }: { b: Board; maxAbs: number; active: boolean; onClick: () => void }) {
   const w = maxAbs > 0 ? Math.min(100, (Math.abs(b.pct) / maxAbs) * 100) : 0;
@@ -65,6 +66,9 @@ export function SectorPanel({ className = "", ...zoomProps }: { className?: stri
   const [q, setQ] = useState("");
   const [auto, setAuto] = useState(false);
   const [idx, setIdx] = useState(0);
+  const [drawerDismissed, setDrawerDismissed] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
 
   const { data: boards, error } = usePolling(() => api.boards(kind, dir, kind === "01" ? 300 : 1000), POLL.SECTOR, [kind, dir]);
 
@@ -114,10 +118,68 @@ export function SectorPanel({ className = "", ...zoomProps }: { className?: stri
     [activeBoard?.code]
   );
 
+  const closeDrawer = useCallback(() => {
+    setSelected(null);
+    setDrawerDismissed(true);
+    const prev = prevFocusRef.current;
+    prevFocusRef.current = null;
+    if (prev && prev.isConnected) {
+      window.setTimeout(() => prev.focus(), 0);
+    }
+  }, []);
+
   const pick = (b: Board) => {
     setAuto(false);
-    setSelected(selected?.code === b.code && !auto ? null : b);
+    if (selected?.code === b.code && !auto && !drawerDismissed) {
+      closeDrawer();
+      return;
+    }
+    const activeEl = document.activeElement;
+    prevFocusRef.current = activeEl instanceof HTMLElement ? activeEl : null;
+    setDrawerDismissed(false);
+    setSelected(b);
   };
+
+  const drawerTrapped = Boolean(selected && !drawerDismissed && activeBoard);
+
+  useEffect(() => {
+    if (!drawerTrapped) return;
+    const root = drawerRef.current;
+    if (!root) return;
+    const focusables = () =>
+      Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (el) => el.offsetParent !== null || el === document.activeElement
+      );
+    const first = focusables()[0] ?? root;
+    first.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeDrawer();
+        return;
+      }
+      if (e.key === "Tab") {
+        const list = focusables();
+        if (list.length === 0) {
+          e.preventDefault();
+          root.focus();
+          return;
+        }
+        const firstEl = list[0];
+        const lastEl = list[list.length - 1];
+        if (e.shiftKey && (document.activeElement === firstEl || !root.contains(document.activeElement))) {
+          e.preventDefault();
+          lastEl.focus();
+        } else if (!e.shiftKey && (document.activeElement === lastEl || !root.contains(document.activeElement))) {
+          e.preventDefault();
+          firstEl.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerTrapped, closeDrawer]);
 
   return (
     <Panel
@@ -204,11 +266,28 @@ export function SectorPanel({ className = "", ...zoomProps }: { className?: stri
         </div>
 
         {/* 成分股侧栏 */}
-        {activeBoard && (
-          <div className="w-[min(440px,52%)] shrink-0 overflow-y-auto border-l border-db-border/40 p-2">
-            <div className="mb-2 flex items-baseline justify-between">
+        {activeBoard && !drawerDismissed && (
+          <div
+            ref={drawerRef}
+            role={drawerTrapped ? "dialog" : "region"}
+            aria-modal={drawerTrapped ? "true" : undefined}
+            aria-label={`${activeBoard.name} 成分股`}
+            tabIndex={-1}
+            className="w-[min(440px,52%)] shrink-0 overflow-y-auto border-l border-db-border/40 p-2"
+          >
+            <div className="mb-2 flex items-baseline justify-between gap-2">
               <span className="text-panel-title font-semibold text-cyan-300">{activeBoard.name}</span>
-              <span className={`text-panel-title font-semibold ${clsChg(activeBoard.pct)}`}>{fmtPct(activeBoard.pct)}</span>
+              <div className="flex items-center gap-2">
+                <span className={`text-panel-title font-semibold ${clsChg(activeBoard.pct)}`}>{fmtPct(activeBoard.pct)}</span>
+                <button
+                  type="button"
+                  onClick={closeDrawer}
+                  aria-label="关闭成分股侧栏"
+                  className="rounded px-1.5 py-0.5 text-meta text-db-tertiary transition hover:bg-db-subtle hover:text-db-strong focus:outline-none focus:ring-1 focus:ring-cyan-400/70"
+                >
+                  关闭
+                </button>
+              </div>
             </div>
             <div className="mb-2 grid grid-cols-2 gap-1 text-meta text-db-muted">
               <span>5日 <span className={clsChg(activeBoard.pct5)}>{fmtPct(activeBoard.pct5)}</span></span>
