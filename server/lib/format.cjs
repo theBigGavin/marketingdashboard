@@ -1,17 +1,21 @@
 // 数值/格式化工具 — 零依赖, 供 index.cjs 及上游适配器复用
 "use strict";
 
-// 解析数值: 非法输入静默返回 0(兼容历史行为; 调用方如需区分"缺失"应自行判断)
+// 解析数值: 缺失或非法输入返回 null(不把 NaN/伪造的 0 带进 JSON)
 const num = (v) => {
   const n = parseFloat(v);
-  return Number.isFinite(n) ? n : 0;
+  return Number.isFinite(n) ? n : null;
 };
 
-// 涨跌额: (price - prev), 保留 4 位小数
-const changeOf = (price, prev) => +(price - prev).toFixed(4);
+// 涨跌额: (price - prev), 保留 4 位小数; 任一输入非有限值返回 null
+const changeOf = (price, prev) =>
+  Number.isFinite(price) && Number.isFinite(prev) ? +(price - prev).toFixed(4) : null;
 
-// 涨跌幅: (price-prev)/prev*100, 保留 3 位小数; prev 为空返回 0
-const pctOf = (price, prev) => (prev ? +(((price - prev) / prev) * 100).toFixed(3) : 0);
+// 涨跌幅: (price-prev)/prev*100, 保留 3 位小数; 输入无效或 prev 为 0 返回 null
+const pctOf = (price, prev) =>
+  Number.isFinite(price) && Number.isFinite(prev) && prev !== 0
+    ? +(((price - prev) / prev) * 100).toFixed(3)
+    : null;
 
 // Date → "HHMM" 字符串
 const fmtHHMM = (d) => `${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
