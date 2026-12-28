@@ -51,6 +51,7 @@
   "scripts": {
     "dev": "node server/dev.cjs",
     "build": "tsc -b && vite build",
+    "prepack": "npm run build",
     "lint": "eslint .",
     "preview": "vite preview",
     "start": "node server/index.cjs",
