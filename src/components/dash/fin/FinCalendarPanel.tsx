@@ -8,6 +8,7 @@ import { QuoteRow } from "../QuoteRow";
 import { CalendarDays, Star } from "lucide-react";
 import { TNUM, prefixCode, quarterLabel } from "./utils";
 import { useElementSize } from "@/hooks/useElementSize";
+import { useI18n } from "@/i18n";
 
 const DAY = 86400000;
 const STRIP_H = 40; // 顶部柱带总高(柱区 + 8px 刻度行)
@@ -21,6 +22,7 @@ const dateKey = (t: number) => {
 /** 财报日历: 顶部全宽 21 天柱带(可点选) + 下方双列流式披露清单(可点选公司) */
 export function FinCalendarPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
   const [selDate, setSelDate] = useState<string | null>(null);
+  const { t } = useI18n();
   const { period } = useFin();
   const { data, error, loading, retry } = useFinBoard(period);
   const { select } = useFin();
@@ -55,7 +57,7 @@ export function FinCalendarPanel({ className = "", ...zoomProps }: { className?:
       byDate.set(it.date, arr);
     }
     let listDate = todayKey;
-    let listLabel = "今晚披露";
+    let listLabel = t("fin.period.tonight");
     if (!byDate.has(todayKey)) {
       // 往回找最近有披露的日期
       let found = false;
@@ -63,7 +65,7 @@ export function FinCalendarPanel({ className = "", ...zoomProps }: { className?:
         const pastKey = dateKey(today.getTime() - i * DAY);
         if (byDate.has(pastKey)) {
           listDate = pastKey;
-          listLabel = `${pastKey.slice(5).replace("-", "/")} 已披露`;
+          listLabel = `${pastKey.slice(5).replace("-", "/")}${t("fin.period.disclosedSuffix")}`;
           found = true;
           break;
         }
@@ -72,17 +74,17 @@ export function FinCalendarPanel({ className = "", ...zoomProps }: { className?:
       if (!found) {
         const tmr = dateKey(today.getTime() + DAY);
         listDate = byDate.has(tmr) ? tmr : cal[0]?.date ?? todayKey;
-        listLabel = listDate === tmr ? "明日披露" : `${listDate.slice(5).replace("-", "/")} 披露`;
+        listLabel = listDate === tmr ? t("fin.period.tomorrow") : `${listDate.slice(5).replace("-", "/")}${t("fin.period.disclosureSuffix")}`;
       }
     }
     const heavy = new Set((data?.stocks ?? []).map((s) => s.code)); // 净利 TOP50 视作重磅
     return { days, todayKey, todayIdx, PAST, todayCount: counts.get(todayKey) ?? 0, peak, peakKey, byDate, list: byDate.get(listDate) ?? [], listDate, listLabel, heavy };
-  }, [data]);
+  }, [data, t]);
 
   // 用户选中日期时覆盖自动选择的清单
   const activeList = selDate ? (view.byDate.get(selDate) ?? []) : view.list;
   const activeListLabel = selDate
-    ? (selDate === view.todayKey ? "今晚披露" : selDate < view.todayKey ? `${selDate.slice(5).replace("-", "/")} 已披露` : `${selDate.slice(5).replace("-", "/")} 披露`)
+    ? (selDate === view.todayKey ? t("fin.period.tonight") : selDate < view.todayKey ? `${selDate.slice(5).replace("-", "/")}${t("fin.period.disclosedSuffix")}` : `${selDate.slice(5).replace("-", "/")}${t("fin.period.disclosureSuffix")}`)
     : view.listLabel;
 
   const handleBarClick = (key: string) => {
@@ -102,17 +104,17 @@ export function FinCalendarPanel({ className = "", ...zoomProps }: { className?:
     <Panel
       className={className}
       {...zoomProps}
-      title="财报日历"
+      title={t("fin.calendar.title")}
       icon={<CalendarDays size={14} />}
       accent="#38bdf8"
       right={
         data && (
           <span className="flex items-center gap-2 text-meta text-db-muted" style={TNUM}>
             <span>
-              今日 <span className="font-semibold text-amber-400">{view.todayCount}</span> 家 · 峰值 {view.peak} 家
+              {t("fin.calendar.todayLabel")} <span className="font-semibold text-amber-400">{view.todayCount}</span> {t("fin.calendar.unitCompanies")} · {t("fin.calendar.peakLabel")} {view.peak} {t("fin.calendar.unitCompanies")}
             </span>
             <span className="flex items-center gap-0.5 text-caption text-db-faint">
-              <Star size={9} className="text-amber-400" /> 净利TOP300
+              <Star size={9} className="text-amber-400" /> {t("fin.calendar.netTop300")}
             </span>
           </span>
         )
@@ -190,20 +192,20 @@ export function FinCalendarPanel({ className = "", ...zoomProps }: { className?:
               })}
               <line x1={padX} y1={baseY} x2={W - padX} y2={baseY} stroke="#1e293b" strokeWidth={1} />
               {[
-                { i: 0, t: "-7d", a: "start" as const },
-                { i: view.PAST, t: "今天", a: "middle" as const },
-                { i: view.PAST + 7, t: "+7d", a: "middle" as const },
-                { i: totalDays - 1, t: "+14d", a: "end" as const },
-              ].map(({ i, t, a }) => (
+                { i: 0, lab: "-7d", a: "start" as const },
+                { i: view.PAST, lab: t("fin.period.today"), a: "middle" as const },
+                { i: view.PAST + 7, lab: "+7d", a: "middle" as const },
+                { i: totalDays - 1, lab: "+14d", a: "end" as const },
+              ].map(({ i, lab, a }) => (
                 <text
-                  key={t}
+                  key={lab}
                   x={a === "start" ? padX : a === "end" ? W - padX : padX + i * slot + slot / 2}
                   y={STRIP_H - 2}
                   fontSize={8}
-                  fill={t === "今天" ? "#fbbf24" : "#475569"}
+                  fill={lab === t("fin.period.today") ? "#fbbf24" : "#475569"}
                   textAnchor={a}
                 >
-                  {t}
+                  {lab}
                 </text>
               ))}
             </svg>
@@ -216,14 +218,14 @@ export function FinCalendarPanel({ className = "", ...zoomProps }: { className?:
                 onClick={() => setSelDate(null)}
                 className="text-micro text-db-muted hover:text-db-secondary"
               >
-                × 返回自动
+                {t("fin.period.autoReturn")}
               </button>
             )}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto py-0.5">
             {activeList.length === 0 ? (
               <div className="flex h-full items-center justify-center text-body text-db-faint">
-                {selDate ? `${selDate.slice(5).replace("-", "/")} 无披露安排` : "暂无披露安排"}
+                {selDate ? `${selDate.slice(5).replace("-", "/")} ${t("fin.period.noDisclosure")}` : t("fin.calendar.noSchedule")}
               </div>
             ) : (
               <div className="flex flex-col">

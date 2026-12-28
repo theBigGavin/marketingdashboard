@@ -8,6 +8,7 @@ import { api, type AaModel, type SpendIndexResp } from "@/lib/api";
 import { TNUM } from "@/lib/format";
 import { POLL } from "@/lib/intervals";
 import { GRID, AXIS, CROSSHAIR, SERIES, CHART_BG, TOOLTIP_BG } from "@/lib/colors";
+import { useI18n } from "@/i18n";
 
 // 厂商分类色板(已验证: 深色 #070b12 表面, CVD ΔE≥8; 按模型数取前 8, 其余归"其他")
 const VENDOR_COLORS = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300", "#9085e9", "#e66767"];
@@ -24,13 +25,15 @@ function vendorsOf(aa: { models: AaModel[] } | null): string[] {
 }
 
 /* ================ 趋势: 加权/闭源/开源三线(同 $/M 单轴, 悬停十字线) ================ */
+/** labelKey 而非 label: 图例文案在渲染处过 t()(语言态只在组件里) */
 const TREND_SERIES = [
-  { key: "ttsi", label: "全市场加权", color: "#9085e9", width: 2 },
-  { key: "closed", label: "闭源前沿", color: "#d95926", width: 1.5 },
-  { key: "open", label: "开源权重", color: "#199e70", width: 1.5 },
+  { key: "ttsi", labelKey: "cost.marketWeighted", color: "#9085e9", width: 2 },
+  { key: "closed", labelKey: "cost.frontier", color: "#d95926", width: 1.5 },
+  { key: "open", labelKey: "cost.openWeight", color: "#199e70", width: 1.5 },
 ] as const;
 
 function TtsiChart({ points }: { points: SpendIndexResp["points"] }) {
+  const { t } = useI18n();
   // 紧凑网格下绘图区可能恰为 60px；禁用默认阈值，避免一直使用 400×260 初始尺寸。
   const { ref, size } = useElementSize(0);
   const [hover, setHover] = useState<number | null>(null);
@@ -105,9 +108,9 @@ function TtsiChart({ points }: { points: SpendIndexResp["points"] }) {
             style={{ left: Math.min(x(hover) + 8, W - 130), background: TOOLTIP_BG + "F2" }}
           >
             <div className="font-semibold text-db-primary">{hp.date}</div>
-            <div style={TNUM}><span className="text-violet-300">加权</span> {fmtUsd(hp.ttsi)}{hp.pct != null && <span className={hp.pct >= 0 ? "text-rose-400" : "text-emerald-400"}> {hp.pct >= 0 ? "+" : ""}{hp.pct}%</span>}</div>
-            <div style={TNUM}><span className="text-model-closed">闭源</span> {fmtUsd(hp.closed)} · <span className="text-model-open">开源</span> {fmtUsd(hp.open)}</div>
-            <div style={TNUM}>点位 {hp.indexPoint ?? "—"} · 溢价 {hp.premium ?? "—"}×</div>
+            <div style={TNUM}><span className="text-violet-300">{t("cost.weighted")}</span> {fmtUsd(hp.ttsi)}{hp.pct != null && <span className={hp.pct >= 0 ? "text-rose-400" : "text-emerald-400"}> {hp.pct >= 0 ? "+" : ""}{hp.pct}%</span>}</div>
+            <div style={TNUM}><span className="text-model-closed">{t("cost.closed")}</span> {fmtUsd(hp.closed)} · <span className="text-model-open">{t("cost.open")}</span> {fmtUsd(hp.open)}</div>
+            <div style={TNUM}>{t("cost.axisPoint")} {hp.indexPoint ?? "—"} · {t("cost.axisPremium")} {hp.premium ?? "—"}×</div>
           </div>
         )}
       </div>
@@ -116,7 +119,7 @@ function TtsiChart({ points }: { points: SpendIndexResp["points"] }) {
         {TREND_SERIES.map((s) => (
           <span key={s.key} className="flex items-center gap-1 text-caption text-db-muted">
             <span className="h-[2px] w-3 rounded-full" style={{ background: s.color }} />
-            {s.label}
+            {t(s.labelKey)}
           </span>
         ))}
         <span className="ml-auto text-caption text-db-faint">$/M tokens</span>
@@ -129,10 +132,11 @@ const RANGES = [
   { key: "30d", label: "30d", n: 30 },
   { key: "90d", label: "90d", n: 90 },
   { key: "180d", label: "180d", n: 180 },
-  { key: "all", label: "全部", n: Infinity },
+  { key: "all", labelKey: "cost.all", n: Infinity },
 ] as const;
 
 export const TtsiTrendPanel = memo(function TtsiTrendPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const [range, setRange] = useState<(typeof RANGES)[number]["key"]>("all");
   const { data: si, loading, error, retry } = useRetryPolling(() => api.spendIndex(), POLL.AA_MODELS);
   const points = useMemo(() => (si ? si.points.slice(-RANGES.find((r) => r.key === range)!.n) : []), [si, range]);
@@ -141,7 +145,7 @@ export const TtsiTrendPanel = memo(function TtsiTrendPanel({ className = "", ...
     <Panel
       className={className}
       {...zoomProps}
-      title="LLM 价格趋势"
+      title={t("cost.title")}
       icon={<TrendingUp size={14} />}
       accent={SERIES[5]}
       right={
@@ -152,7 +156,7 @@ export const TtsiTrendPanel = memo(function TtsiTrendPanel({ className = "", ...
               onClick={() => setRange(r.key)}
               className={`rounded px-1.5 py-0.5 text-meta font-medium transition-colors ${range === r.key ? "bg-violet-500/20 text-violet-300" : "text-db-muted hover:text-db-secondary"}`}
             >
-              {r.label}
+              {`labelKey` in r ? t(r.labelKey) : r.label}
             </button>
           ))}
         </div>
@@ -163,14 +167,14 @@ export const TtsiTrendPanel = memo(function TtsiTrendPanel({ className = "", ...
           {si && (
             <div className="flex h-full min-h-0 flex-col gap-1">
               <div className="flex items-baseline gap-3 px-0.5 text-meta text-db-tertiary">
-                <span>最新 <b className="text-subtitle text-violet-300" style={TNUM}>{fmtUsd(last?.ttsi ?? null)}</b>/M</span>
-                <span>指数点位 <b className="text-db-primary" style={TNUM}>{last?.indexPoint ?? "—"}</b></span>
-                <span>前沿溢价 <b className="text-db-primary" style={TNUM}>{last?.premium ?? "—"}×</b></span>
+                <span>{t("cost.latest")} <b className="text-subtitle text-violet-300" style={TNUM}>{fmtUsd(last?.ttsi ?? null)}</b>/M</span>
+                <span>{t("cost.indexPoint")} <b className="text-db-primary" style={TNUM}>{last?.indexPoint ?? "—"}</b></span>
+                <span>{t("cost.frontierPremium")} <b className="text-db-primary" style={TNUM}>{last?.premium ?? "—"}×</b></span>
               </div>
               <div className="min-h-0 flex-1">
                 <TtsiChart points={points} />
               </div>
-              <div className="text-caption text-db-faint">数据: {si.source} · {si.points.length} 天 · 模型级价格历史自今日积累</div>
+              <div className="text-caption text-db-faint">{t("cost.dataNoteDays", { src: si.source, n: si.points.length })}</div>
             </div>
           )}
         </AsyncContent>
@@ -181,15 +185,16 @@ export const TtsiTrendPanel = memo(function TtsiTrendPanel({ className = "", ...
 
 /* ================ 事件: 降价/份额变动流 ================ */
 export const EventPanel = memo(function EventPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const { data: si, loading, error, retry } = useRetryPolling(() => api.spendIndex(), POLL.AA_MODELS);
   const events = si?.events ?? [];
   return (
-    <Panel className={className} {...zoomProps} title="模型降价事件" icon={<Bell size={14} />} accent={SERIES[3]}
-      right={<span className="text-caption text-db-muted">{events.length} 条</span>}>
+    <Panel className={className} {...zoomProps} title={t("cost.eventsTitle")} icon={<Bell size={14} />} accent={SERIES[3]}
+      right={<span className="text-caption text-db-muted">{events.length} {t("news.unit")}</span>}>
       <div className="flex h-full flex-col p-2 pt-1">
         <AsyncContent loading={loading} error={error} empty={false} onRetry={retry}>
           {events.length === 0 ? (
-            <div className="flex h-full items-center justify-center text-meta text-db-faint">暂无价格事件</div>
+            <div className="flex h-full items-center justify-center text-meta text-db-faint">{t("cost.eventsEmpty")}</div>
           ) : (
             <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
               {events.map((e, i) => (
@@ -208,6 +213,7 @@ export const EventPanel = memo(function EventPanel({ className = "", ...zoomProp
 
 /* ================ 价格表: 智能/输入/输出/任务成本 四列可排 ================ */
 function PriceTable({ models }: { models: AaModel[] }) {
+  const { t } = useI18n();
   const [sortKey, setSortKey] = useState<"intel" | "input" | "output" | "taskCost">("intel");
   const [dir, setDir] = useState<1 | -1>(-1);
   const rows = useMemo(() => {
@@ -234,11 +240,11 @@ function PriceTable({ models }: { models: AaModel[] }) {
       <table className="w-full text-meta">
         <thead className="sticky top-0 z-10" style={{ background: CHART_BG }}>
           <tr>
-            <th className="px-1 py-1 text-left text-caption font-medium text-db-muted">模型</th>
-            {head("intel", "智能")}
-            {head("input", "输入$")}
-            {head("output", "输出$")}
-            {head("taskCost", "任务成本")}
+            <th className="px-1 py-1 text-left text-caption font-medium text-db-muted">{t("cost.colModel")}</th>
+            {head("intel", t("cost.colIndex"))}
+            {head("input", t("cost.colInput"))}
+            {head("output", t("cost.colOutput"))}
+            {head("taskCost", t("cost.colTask"))}
           </tr>
         </thead>
         <tbody>
@@ -261,10 +267,11 @@ function PriceTable({ models }: { models: AaModel[] }) {
 }
 
 export const ModelPricePanel = memo(function ModelPricePanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const { data: aa, loading, error, retry } = useRetryPolling(() => api.aaModels(), POLL.AA_MODELS);
   return (
-    <Panel className={className} {...zoomProps} title="大模型价格表" icon={<Table2 size={14} />} accent={SERIES[2]}
-      right={<span className="text-caption text-db-muted">{aa ? aa.models.filter((m) => m.output != null || m.input != null).length : "—"} 个</span>}>
+    <Panel className={className} {...zoomProps} title={t("cost.tableTitle")} icon={<Table2 size={14} />} accent={SERIES[2]}
+      right={<span className="text-caption text-db-muted">{aa ? t("cost.unitModels", { n: aa.models.filter((m) => m.output != null || m.input != null).length }) : "—"}</span>}>
       <div className="flex h-full flex-col p-2 pt-1">
         <AsyncContent loading={loading} error={error} empty={false} onRetry={retry}>
           {aa && <PriceTable models={aa.models} />}
@@ -277,6 +284,7 @@ export const ModelPricePanel = memo(function ModelPricePanel({ className = "", .
 
 /* ================ 性价比: 智能指数 × 任务成本散点(对数轴, 厂商着色) ================ */
 function ValueScatter({ models, vendors }: { models: AaModel[]; vendors: string[] }) {
+  const { t } = useI18n();
   const { ref, size } = useElementSize();
   const [hover, setHover] = useState<AaModel | null>(null);
   const W = size.w;
@@ -288,8 +296,8 @@ function ValueScatter({ models, vendors }: { models: AaModel[]; vendors: string[
   if (pts.length === 0)
     return (
       <div ref={ref} className="flex h-full w-full flex-col items-center justify-center gap-1 text-db-muted">
-        <div className="text-body">智能指数数据暂不可用</div>
-        <div className="text-caption">AA API 上游限流, 恢复后自动显示</div>
+        <div className="text-body">{t("cost.intelUnavailable")}</div>
+        <div className="text-caption">{t("cost.rateLimited")}</div>
       </div>
     );
 
@@ -345,7 +353,7 @@ function ValueScatter({ models, vendors }: { models: AaModel[]; vendors: string[
           <div className="pointer-events-none absolute left-2 top-1 z-10 rounded border border-db-border/60 px-2 py-1 text-caption leading-4 shadow" style={{ background: TOOLTIP_BG + "F2" }}>
             <div className="font-semibold text-db-primary">{hover.name}</div>
             <div className="text-db-muted">{hover.vendor}</div>
-            <div style={TNUM}>智能 {hover.intel?.toFixed(1)} · 任务成本 <b style={{ color: colorOf(hover) }}>{fmtUsd(hover.taskCost)}</b></div>
+            <div style={TNUM}>{t("cost.colIndex")} {hover.intel?.toFixed(1)} · {t("cost.colTask")} <b style={{ color: colorOf(hover) }}>{fmtUsd(hover.taskCost)}</b></div>
           </div>
         )}
       </div>
@@ -357,7 +365,7 @@ function ValueScatter({ models, vendors }: { models: AaModel[]; vendors: string[
           </span>
         ))}
         <span className="flex items-center gap-1 text-caption text-db-muted">
-          <span className="h-2 w-2 rounded-full" style={{ background: CROSSHAIR }} />其他
+          <span className="h-2 w-2 rounded-full" style={{ background: CROSSHAIR }} />{t("cost.other")}
         </span>
       </div>
     </div>
@@ -365,11 +373,12 @@ function ValueScatter({ models, vendors }: { models: AaModel[]; vendors: string[
 }
 
 export const ValueScatterPanel = memo(function ValueScatterPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const { data: aa, loading, error, retry } = useRetryPolling(() => api.aaModels(), POLL.AA_MODELS);
   const vendors = useMemo(() => vendorsOf(aa), [aa]);
   return (
-    <Panel className={className} {...zoomProps} title="智能 × 任务成本" icon={<Gauge size={14} />} accent={SERIES[6]}
-      right={<span className="text-caption text-db-muted">{aa ? aa.models.filter((m) => m.intel != null && m.taskCost != null).length : "—"} 个</span>}>
+    <Panel className={className} {...zoomProps} title={t("cost.scatterTitle")} icon={<Gauge size={14} />} accent={SERIES[6]}
+      right={<span className="text-caption text-db-muted">{aa ? t("cost.unitModels", { n: aa.models.filter((m) => m.intel != null && m.taskCost != null).length }) : "—"}</span>}>
       <div className="flex h-full flex-col p-2 pt-1">
         <AsyncContent loading={loading} error={error} empty={false} onRetry={retry}>
           {aa && <ValueScatter models={aa.models} vendors={vendors} />}

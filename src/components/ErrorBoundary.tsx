@@ -1,4 +1,6 @@
 import { Component, type ReactNode } from "react";
+// 类组件无法用 useI18n(), 取模块级 t(): 错误屏是终止态, 渲染时按当时语言出文案即可
+import { t } from "@/i18n";
 
 interface Props {
   children: ReactNode;
@@ -24,12 +26,12 @@ export class ErrorBoundary extends Component<Props, State> {
     if (error) {
       return (
         <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-db-canvas text-db-tertiary">
-          <div className="text-subtitle">页面渲染异常：{error.message}</div>
+          <div className="text-subtitle">{t("errb.renderError", { message: error.message })}</div>
           <button
             onClick={() => window.location.reload()}
             className="rounded border border-db-border px-3 py-1 text-panel-title transition hover:border-cyan-500/50 hover:text-cyan-300"
           >
-            重新加载
+            {t("common.reload")}
           </button>
         </div>
       );

@@ -11,6 +11,7 @@ import { useFullscreen } from "@/hooks/useFullscreen";
 import { api, type GoldResp } from "@/lib/api";
 import { TNUM, clsChg, bgChg, fmtPct } from "@/lib/format";
 import { POLL } from "@/lib/intervals";
+import { numberLocale, useI18n } from "@/i18n";
 import {
   TrendingUp, Landmark, Percent, Newspaper, Activity, Gem, Coins, Wallet,
 } from "lucide-react";
@@ -24,44 +25,46 @@ function useGoldSummary() {
 }
 
 const GOLD_REASONS: Record<string, string> = {
-  DATA_DIR_NOT_FOUND: "本地目录不存在，且在线回退暂不可用",
-  DATA_DIR_UNREADABLE: "本地目录无法读取，且在线回退暂不可用",
-  DATA_FILE_NOT_FOUND: "本地尚未生成数据文件，且在线回退暂不可用",
-  DATA_FILE_INVALID: "本地最新数据文件无法解析，且在线回退暂不可用",
-  DB_NOT_FOUND: "本地央行数据库不存在，且在线储备回退暂不可用",
-  DB_UNAVAILABLE: "本地央行数据库无法读取，且在线储备回退暂不可用",
-  HISTORY_WINDOW_EMPTY: "所选时间窗口内没有历史数据点",
-  HISTORY_INSUFFICIENT_POINTS: "所选时间窗口内历史数据点不足",
-  UPSTREAM_STALE: "上游正在提供最近可用快照，并非实时更新",
-  ONLINE_UNAVAILABLE: "在线数据源故障，当前展示最近成功快照",
-  ONLINE_HISTORY_UNAVAILABLE: "在线历史源故障，当前展示最近成功快照",
-  ONLINE_SNAPSHOT_PARTIAL: "部分字段来自最近成功快照",
-  ONLINE_SPOT_UNAVAILABLE: "在线金价源暂不可用",
-  ONLINE_TREASURY_UNAVAILABLE: "美国财政部收益率源暂不可用",
-  ONLINE_FRED_UNAVAILABLE: "FRED 宏观数据源暂不可用",
-  ONLINE_NEWS_UNAVAILABLE: "新闻 RSS 源暂不可用",
+  DATA_DIR_NOT_FOUND: "gold.reason.DATA_DIR_NOT_FOUND",
+  DATA_DIR_UNREADABLE: "gold.reason.DATA_DIR_UNREADABLE",
+  DATA_FILE_NOT_FOUND: "gold.reason.DATA_FILE_NOT_FOUND",
+  DATA_FILE_INVALID: "gold.reason.DATA_FILE_INVALID",
+  DB_NOT_FOUND: "gold.reason.DB_NOT_FOUND",
+  DB_UNAVAILABLE: "gold.reason.DB_UNAVAILABLE",
+  HISTORY_WINDOW_EMPTY: "gold.reason.HISTORY_WINDOW_EMPTY",
+  HISTORY_INSUFFICIENT_POINTS: "gold.reason.HISTORY_INSUFFICIENT_POINTS",
+  UPSTREAM_STALE: "gold.reason.UPSTREAM_STALE",
+  ONLINE_UNAVAILABLE: "gold.reason.ONLINE_UNAVAILABLE",
+  ONLINE_HISTORY_UNAVAILABLE: "gold.reason.ONLINE_HISTORY_UNAVAILABLE",
+  ONLINE_SNAPSHOT_PARTIAL: "gold.reason.ONLINE_SNAPSHOT_PARTIAL",
+  ONLINE_SPOT_UNAVAILABLE: "gold.reason.ONLINE_SPOT_UNAVAILABLE",
+  ONLINE_TREASURY_UNAVAILABLE: "gold.reason.ONLINE_TREASURY_UNAVAILABLE",
+  ONLINE_FRED_UNAVAILABLE: "gold.reason.ONLINE_FRED_UNAVAILABLE",
+  ONLINE_NEWS_UNAVAILABLE: "gold.reason.ONLINE_NEWS_UNAVAILABLE",
 };
 
 /** 空态必须区分传输失败、来源缺失与真实空窗口，绝不伪造曲线/硬编码死值。 */
 function GoldEmpty({ what, reason, error }: { what: string; reason?: string | null; error?: string | null }) {
+  const { t } = useI18n();
   const detail = error
-    ? "黄金接口请求失败"
+    ? t("gold.err.requestFailed")
     : reason
-      ? GOLD_REASONS[reason] || "黄金数据源暂不可用"
-      : "本地资产与在线回退均未返回数据";
+      ? t(GOLD_REASONS[reason] || "gold.err.sourceUnavailable")
+      : t("gold.reason.LOCAL_AND_ONLINE_EMPTY");
   return (
     <div className="flex h-full min-h-[80px] items-center justify-center px-3 text-center text-body leading-relaxed text-db-faint">
-      <span>{what}数据暂不可用，{detail}，恢复后自动显示</span>
+      <span>{t("gold.emptySummary", { what, detail })}</span>
     </div>
   );
 }
 
 /** 时间戳角标：来源与快照状态分开标注，不能把在线回退伪装成本地管道。 */
 function GoldStamp({ text, stale = false, source = null }: { text: string | null | undefined; stale?: boolean; source?: string | null }) {
+  const { t } = useI18n();
   if (!text && !stale && !source) return null;
   return (
     <span className={`text-caption ${stale ? "text-amber-500/80" : "text-db-faint"}`} style={TNUM}>
-      {stale ? "非实时快照" : source}{text ? ` · ${text}` : ""}
+      {stale ? t("gold.nonRealtime") : source}{text ? ` · ${text}` : ""}
     </span>
   );
 }
@@ -76,15 +79,16 @@ function tvZoom(el: Element | null): number {
 /* ================= 面板 1: 金价实时(hero) ================= */
 
 function GoldHeroPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const { data, error } = useGoldSummary();
   const g = data?.gold ?? null;
 
   return (
-    <Panel className={className} {...zoomProps} title="金价实时" icon={<Coins size={14} />} accent={GOLD}
-      right={<GoldStamp stale={data?.sources.monitor.status === "stale"} source={data?.providers.gold || "gold-monitor 管道"} text={g?.ts ? new Date(g.ts).toLocaleString("zh-CN", { hour12: false }) : data?.fetched_at || null} />}>
+    <Panel className={className} {...zoomProps} title={t("gold.priceLive")} icon={<Coins size={14} />} accent={GOLD}
+      right={<GoldStamp stale={data?.sources.monitor.status === "stale"} source={data?.providers.gold || t("gold.pipeline")} text={g?.ts ? new Date(g.ts).toLocaleString(numberLocale(), { hour12: false }) : data?.fetched_at || null} />}>
       <div className="flex h-full flex-col p-2.5">
         {!g ? (
-          <GoldEmpty reason={data?.reason} error={error} what={error ? "金价" : "金价"} />
+          <GoldEmpty reason={data?.reason} error={error} what={t("gold.whatSpot")} />
         ) : (
           <>
             {/* 主价: USD/oz */}
@@ -105,7 +109,7 @@ function GoldHeroPanel({ className = "", ...zoomProps }: { className?: string } 
             {/* CNY 换算(双价) */}
             <div className="mt-2 grid grid-cols-2 gap-2">
               <div className="rounded border border-db-border/30 bg-db-subtle/20 px-2 py-1.5">
-                <div className="text-meta text-db-muted">CNY/g（克价）</div>
+                <div className="text-meta text-db-muted">{t("gold.cnyPerGram")}</div>
                 <div className="text-metric-lg font-semibold" style={{ ...TNUM, color: g.cnyPerG != null ? "#fde68a" : "#64748b" }}>
                   {g.cnyPerG != null ? `¥${g.cnyPerG.toFixed(2)}` : "——"}
                 </div>
@@ -113,7 +117,7 @@ function GoldHeroPanel({ className = "", ...zoomProps }: { className?: string } 
               <div className="rounded border border-db-border/30 bg-db-subtle/20 px-2 py-1.5">
                 <div className="text-meta text-db-muted">CNY/oz</div>
                 <div className="text-metric-lg font-semibold" style={{ ...TNUM, color: g.cny != null ? "#fde68a" : "#64748b" }}>
-                  {g.cny != null ? `¥${g.cny.toLocaleString("zh-CN", { maximumFractionDigits: 0 })}` : "——"}
+                  {g.cny != null ? `¥${g.cny.toLocaleString(numberLocale(), { maximumFractionDigits: 0 })}` : "——"}
                 </div>
               </div>
             </div>
@@ -134,6 +138,7 @@ const TREND_TABS: { days: 1 | 7 | 30; label: string }[] = [
 ];
 
 function GoldTrendPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const [days, setDays] = useState<1 | 7 | 30>(7);
   const { data, error } = usePolling(() => api.goldHistory(days), POLL.MINUTE, [days]);
   const { ref: boxRef, size } = useElementSize();
@@ -165,27 +170,27 @@ function GoldTrendPanel({ className = "", ...zoomProps }: { className?: string }
   }, [chart, hover]);
 
   return (
-    <Panel className={className} {...zoomProps} title="金价走势" icon={<TrendingUp size={14} />} accent={GOLD}
+    <Panel className={className} {...zoomProps} title={t("gold.trendTitle")} icon={<TrendingUp size={14} />} accent={GOLD}
       right={
         <div className="flex items-center gap-0.5">
-          {data?.stale && <span className="mr-1 text-caption text-amber-500/80">缓存快照</span>}
-          {TREND_TABS.map((t) => (
+          {data?.stale && <span className="mr-1 text-caption text-amber-500/80">{t("gold.cacheSnapshot")}</span>}
+          {TREND_TABS.map((tb) => (
             <button
-              key={t.days}
+              key={tb.days}
               type="button"
-              onClick={() => setDays(t.days)}
+              onClick={() => setDays(tb.days)}
               className={`rounded px-1.5 py-0.5 text-meta transition-colors ${
-                days === t.days ? "bg-gold/15 font-semibold text-gold-soft" : "text-db-muted hover:text-db-secondary"
+                days === tb.days ? "bg-gold/15 font-semibold text-gold-soft" : "text-db-muted hover:text-db-secondary"
               }`}
             >
-              {t.label}
+              {tb.label}
             </button>
           ))}
         </div>
       }>
       <div className="flex h-full flex-col p-2.5">
         {!chart ? (
-          <GoldEmpty reason={data?.reason} error={error} what={error ? "金价走势" : "金价走势"} />
+          <GoldEmpty reason={data?.reason} error={error} what={t("gold.trendTitle")} />
         ) : (
           <>
             <div ref={boxRef} className="min-h-0 flex-1">
@@ -236,7 +241,7 @@ function GoldTrendPanel({ className = "", ...zoomProps }: { className?: string }
                     <g transform={`translate(${Math.min(Math.max(hInfo.x - 55, 0), chart.W - 130)},${Math.max(chart.PT, hInfo.y - 42)})`}>
                       <rect width={130} height={34} rx={4} fill="#0f172a" stroke="#f5c54255" />
                       <text x={8} y={14} fontSize={9} fill="#94a3b8">
-                        {new Date(hInfo.t).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
+                        {new Date(hInfo.t).toLocaleString(numberLocale(), { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
                       </text>
                       <text x={8} y={27} fontSize={11} fontWeight={600} fill="#fde68a" style={TNUM}>
                         ${hInfo.p.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
@@ -249,9 +254,9 @@ function GoldTrendPanel({ className = "", ...zoomProps }: { className?: string }
             {/* 时间范围与真实采样口径 */}
             <div className="mt-1 shrink-0 text-caption text-db-faint">
               {data?.source === "xaus"
-                ? days === 1 ? "近 24 小时 · 5min 采样" : days === 7 ? "近 7 天 · 日线 + 5min 日内" : "近 30 天 · 日线 + 日内"
-                : days === 1 ? "近 24 小时 · 本地采样" : days === 7 ? "近 7 天 · 本地采样" : "近 30 天 · 本地降采样"}
-              {" "}· 共 {data?.count ?? chart?.pts.length} 点 · {data?.provider || "gold-monitor"}
+                ? days === 1 ? t("gold.window1d") : days === 7 ? t("gold.window7d") : t("gold.window30d")
+                : days === 1 ? t("gold.local1d") : days === 7 ? t("gold.local7d") : t("gold.local30d")}
+              {t("gold.pointSuffix", { n: data?.count ?? chart?.pts.length, src: data?.provider || "gold-monitor" })}
             </div>
           </>
         )}
@@ -266,6 +271,7 @@ function GoldTrendPanel({ className = "", ...zoomProps }: { className?: string }
 const TENOR_ORDER = ["1M", "3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"];
 
 function GoldYieldCurvePanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const { data, error } = useGoldSummary();
   const y = data?.treasury?.yields ?? null;
   const nominal = data?.real_curve?.nominal_rates ?? null; // 月度历史名义(期限键 1/2/5/10/20/30)
@@ -308,7 +314,7 @@ function GoldYieldCurvePanel({ className = "", ...zoomProps }: { className?: str
   }, [y]);
 
   return (
-    <Panel className={className} {...zoomProps} title="美债收益率曲线" icon={<Activity size={14} />} accent={GOLD}
+    <Panel className={className} {...zoomProps} title={t("gold.curveTitle")} icon={<Activity size={14} />} accent={GOLD}
       right={
         spread10y2y != null ? (
           <span className={`text-meta font-semibold ${clsChg(spread10y2y)}`} style={TNUM}>
@@ -320,7 +326,7 @@ function GoldYieldCurvePanel({ className = "", ...zoomProps }: { className?: str
       }>
       <div className="flex h-full flex-col p-2.5">
         {!chart ? (
-          <GoldEmpty reason={data?.reason} error={error} what={error ? "美债收益率" : "美债收益率"} />
+          <GoldEmpty reason={data?.reason} error={error} what={t("gold.yieldTitle")} />
         ) : (
           <>
             <div ref={boxRef} className="min-h-0 flex-1">
@@ -361,11 +367,11 @@ function GoldYieldCurvePanel({ className = "", ...zoomProps }: { className?: str
             </div>
             <div className="mt-1 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-caption text-db-muted">
               <span className="flex items-center gap-1">
-                <i className="inline-block h-[2px] w-3 rounded" style={{ background: GOLD }} /> 最新曲线（{data?.providers.treasury || "gold-monitor"}）
+                <i className="inline-block h-[2px] w-3 rounded" style={{ background: GOLD }} /> {t("gold.latestCurve", { src: data?.providers.treasury || "gold-monitor" })}
               </span>
               {chart.nomPts.length >= 2 && (
                 <span className="flex items-center gap-1">
-                  <i className="inline-block h-0 w-3 border-t border-dashed border-slate-500" /> 名义曲线（对比）
+                  <i className="inline-block h-0 w-3 border-t border-dashed border-slate-500" /> {t("gold.nominalCurve")}
                 </span>
               )}
               <span className="ml-auto text-db-faint">{data?.treasury?.date || ""}</span>
@@ -380,6 +386,7 @@ function GoldYieldCurvePanel({ className = "", ...zoomProps }: { className?: str
 /* ================= 面板 4: 实际利率(手写 SVG, 已过滤脏值) ================= */
 
 function GoldRealRatePanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const { data, error } = useGoldSummary();
   const real = data?.real_curve?.real_rates ?? null;
   const be = data?.real_curve?.breakeven_rates ?? null;
@@ -409,11 +416,11 @@ function GoldRealRatePanel({ className = "", ...zoomProps }: { className?: strin
   }, [real, be, size]);
 
   return (
-    <Panel className={className} {...zoomProps} title="实际利率与盈亏平衡" icon={<Percent size={14} />} accent={GOLD}
-      right={<GoldStamp stale={data?.sources.monitor.status === "stale"} source={data?.providers.treasury || "gold-monitor"} text={data?.real_curve?.date ? `曲线日期 ${data.real_curve.date}` : null} />}>
+    <Panel className={className} {...zoomProps} title={t("gold.realRateSub")} icon={<Percent size={14} />} accent={GOLD}
+      right={<GoldStamp stale={data?.sources.monitor.status === "stale"} source={data?.providers.treasury || "gold-monitor"} text={data?.real_curve?.date ? t("gold.curveDate", { date: data.real_curve.date }) : null} />}>
       <div className="flex h-full flex-col p-2.5">
         {!chart ? (
-          <GoldEmpty reason={data?.reason} error={error} what={error ? "实际利率" : "实际利率"} />
+          <GoldEmpty reason={data?.reason} error={error} what={t("gold.realRate")} />
         ) : (
           <>
             <div ref={boxRef} className="min-h-0 flex-1">
@@ -459,14 +466,14 @@ function GoldRealRatePanel({ className = "", ...zoomProps }: { className?: strin
             </div>
             <div className="mt-1 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-caption text-db-muted">
               <span className="flex items-center gap-1">
-                <i className="inline-block h-[2px] w-3 rounded" style={{ background: GOLD }} /> 实际利率
+                <i className="inline-block h-[2px] w-3 rounded" style={{ background: GOLD }} /> {t("gold.realRate")}
               </span>
               {chart.bePts.length >= 2 && (
                 <span className="flex items-center gap-1">
-                  <i className="inline-block h-0 w-3 border-t border-dashed border-blue-400" /> 盈亏平衡通胀
+                  <i className="inline-block h-0 w-3 border-t border-dashed border-blue-400" /> {t("gold.breakeven")}
                 </span>
               )}
-              <span className="ml-auto text-db-faint">脏值已过滤(|x|&lt;50)</span>
+              <span className="ml-auto text-db-faint">{t("gold.dirtyFiltered")}</span>
             </div>
           </>
         )}
@@ -478,6 +485,7 @@ function GoldRealRatePanel({ className = "", ...zoomProps }: { className?: strin
 /* ================= 面板 5: 央行购金动态 ================= */
 
 function GoldCbTxPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const { data, error } = useGoldSummary();
 
   const bars = useMemo(() => {
@@ -493,11 +501,11 @@ function GoldCbTxPanel({ className = "", ...zoomProps }: { className?: string } 
   }, [data]);
 
   return (
-    <Panel className={className} {...zoomProps} title="央行储备变动" icon={<Landmark size={14} />} accent={GOLD}
-      right={<span className={`text-caption ${data?.sources.centralBank.status === "stale" ? "text-amber-500/80" : "text-db-faint"}`}>{data?.sources.centralBank.status === "stale" ? "延迟/缓存 · " : ""}{data?.providers.centralBank?.includes("XAUS") ? "近期 · 较上期储备变化" : "近 3 月 · WGC 月度统计"}</span>}>
+    <Panel className={className} {...zoomProps} title={t("gold.centralBankSub")} icon={<Landmark size={14} />} accent={GOLD}
+      right={<span className={`text-caption ${data?.sources.centralBank.status === "stale" ? "text-amber-500/80" : "text-db-faint"}`}>{data?.sources.centralBank.status === "stale" ? t("gold.latencyNote") : ""}{data?.providers.centralBank?.includes("XAUS") ? t("gold.centralBankRecent") : t("gold.centralBankWindow")}</span>}>
       <div className="flex h-full flex-col p-2.5">
         {!bars.length ? (
-          <GoldEmpty reason={data?.sources.centralBank.reason ?? data?.reason} error={error} what={error ? "央行购金" : "央行购金"} />
+          <GoldEmpty reason={data?.sources.centralBank.reason ?? data?.reason} error={error} what={t("gold.centralBankTitle")} />
         ) : (
           <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1">
             {bars.map((t) => {
@@ -538,6 +546,7 @@ function GoldCbTxPanel({ className = "", ...zoomProps }: { className?: string } 
 /* ================= 面板 6: 央行储备 TOP10(水平条形, CSS flex) ================= */
 
 function GoldCbTopPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const { data, error } = useGoldSummary();
 
   const rows = useMemo(() => {
@@ -548,11 +557,11 @@ function GoldCbTopPanel({ className = "", ...zoomProps }: { className?: string }
   }, [data]);
 
   return (
-    <Panel className={className} {...zoomProps} title="央行黄金储备 TOP10" icon={<Wallet size={14} />} accent={GOLD}
-      right={<span className={`text-caption ${data?.sources.centralBank.status === "stale" ? "text-amber-500/80" : "text-db-faint"}`}>{data?.sources.centralBank.status === "stale" ? "延迟/缓存 · " : ""}吨 · {data?.providers.centralBank || "最新快照"}</span>}>
+    <Panel className={className} {...zoomProps} title={t("gold.reservesTop10")} icon={<Wallet size={14} />} accent={GOLD}
+      right={<span className={`text-caption ${data?.sources.centralBank.status === "stale" ? "text-amber-500/80" : "text-db-faint"}`}>{data?.sources.centralBank.status === "stale" ? t("gold.latencyNote") : ""}{t("gold.unitTon")} · {data?.providers.centralBank || t("gold.latestSnapshot")}</span>}>
       <div className="flex h-full flex-col p-2.5">
         {!rows.length ? (
-          <GoldEmpty reason={data?.sources.centralBank.reason ?? data?.reason} error={error} what={error ? "央行储备" : "央行储备"} />
+          <GoldEmpty reason={data?.sources.centralBank.reason ?? data?.reason} error={error} what={t("gold.reservesTitle")} />
         ) : (
           <div className="flex min-h-0 flex-1 flex-col justify-center gap-1.5 overflow-y-auto pr-1">
             {rows.map((r) => (
@@ -563,7 +572,7 @@ function GoldCbTopPanel({ className = "", ...zoomProps }: { className?: string }
                   <div className="h-full rounded-sm" style={{ width: `${Math.max(r.pct, 1)}%`, background: `linear-gradient(90deg, ${GOLD_DIM}, ${GOLD})` }} />
                 </div>
                 <div className="w-[64px] shrink-0 text-right text-body font-semibold text-db-secondary" style={TNUM}>
-                  {r.tonnes.toLocaleString("zh-CN", { maximumFractionDigits: 0 })}
+                  {r.tonnes.toLocaleString(numberLocale(), { maximumFractionDigits: 0 })}
                 </div>
               </div>
             ))}
@@ -577,6 +586,7 @@ function GoldCbTopPanel({ className = "", ...zoomProps }: { className?: string }
 /* ================= 面板 7: 通胀与 Fed(指标卡网格) ================= */
 
 function GoldInflationPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const { data, error } = useGoldSummary();
   const heads = data?.inflation?.headlines ?? null;
   const be = data?.inflation?.breakeven_inflation ?? null;
@@ -587,17 +597,17 @@ function GoldInflationPanel({ className = "", ...zoomProps }: { className?: stri
   const be10 = be?.["10Y"] ?? be?.["10"] ?? null;
 
   const cards: { label: string; value: string; sub: string; cls: string }[] = [];
-  if (cpi) cards.push({ label: "CPI 同比", value: `${cpi.yoy_pct.toFixed(2)}%`, sub: cpi.date || "", cls: "text-rose-300" });
-  if (core) cards.push({ label: "核心 CPI 同比", value: `${core.yoy_pct.toFixed(2)}%`, sub: core.date || "", cls: "text-rose-300" });
-  if (be10 != null) cards.push({ label: "盈亏平衡通胀 10Y", value: `${be10.toFixed(2)}%`, sub: "市场通胀预期", cls: "text-sky-300" });
-  if (fed?.effectiveRate != null) cards.push({ label: "联邦基金利率(实际)", value: `${fed.effectiveRate.toFixed(2)}%`, sub: fed.date || "", cls: "text-amber-300" });
+  if (cpi) cards.push({ label: t("gold.cpi"), value: `${cpi.yoy_pct.toFixed(2)}%`, sub: cpi.date || "", cls: "text-rose-300" });
+  if (core) cards.push({ label: t("gold.coreCpi"), value: `${core.yoy_pct.toFixed(2)}%`, sub: core.date || "", cls: "text-rose-300" });
+  if (be10 != null) cards.push({ label: t("gold.breakeven10y"), value: `${be10.toFixed(2)}%`, sub: t("gold.inflationExpect"), cls: "text-sky-300" });
+  if (fed?.effectiveRate != null) cards.push({ label: t("gold.effFFR"), value: `${fed.effectiveRate.toFixed(2)}%`, sub: fed.date || "", cls: "text-amber-300" });
 
   return (
-    <Panel className={className} {...zoomProps} title="通胀与 Fed" icon={<Gem size={14} />} accent={GOLD}
+    <Panel className={className} {...zoomProps} title={t("gold.inflationTitle")} icon={<Gem size={14} />} accent={GOLD}
       right={<GoldStamp stale={data?.sources.monitor.status === "stale"} source={data?.providers.macro || "gold-monitor"} text={fed?.fetchedAt ? `Fed ${fed.fetchedAt.slice(0, 16).replace("T", " ")}` : null} />}>
       <div className="flex h-full flex-col p-2.5">
         {!cards.length ? (
-          <GoldEmpty reason={data?.reason} error={error} what={error ? "通胀与 Fed" : "通胀与 Fed"} />
+          <GoldEmpty reason={data?.reason} error={error} what={t("gold.inflationTitle")} />
         ) : (
           <div className="grid flex-1 grid-cols-2 gap-2">
             {cards.map((c) => (
@@ -617,15 +627,16 @@ function GoldInflationPanel({ className = "", ...zoomProps }: { className?: stri
 /* ================= 面板 8: 黄金新闻 ================= */
 
 function GoldNewsPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const { data, error } = useGoldSummary();
   const news = data?.news ?? [];
 
   return (
-    <Panel className={className} {...zoomProps} title="黄金相关新闻" icon={<Newspaper size={14} />} accent={GOLD}
-      right={<span className={`text-caption ${data?.sources.monitor.status === "stale" ? "text-amber-500/80" : "text-db-faint"}`}>{data?.sources.monitor.status === "stale" ? "非实时快照 · " : ""}最多 8 条 · {data?.providers.news || "RSS"}</span>}>
+    <Panel className={className} {...zoomProps} title={t("gold.newsSub")} icon={<Newspaper size={14} />} accent={GOLD}
+      right={<span className={`text-caption ${data?.sources.monitor.status === "stale" ? "text-amber-500/80" : "text-db-faint"}`}>{data?.sources.monitor.status === "stale" ? t("gold.nonRealtimeMark") : ""}{t("gold.newsMax", { n: 8, src: data?.providers.news || "RSS" })}</span>}>
       <div className="flex h-full flex-col p-2.5">
         {!news.length ? (
-          <GoldEmpty reason={data?.reason} error={error} what={error ? "黄金新闻" : "黄金新闻"} />
+          <GoldEmpty reason={data?.reason} error={error} what={t("gold.newsTitle")} />
         ) : (
           <div className="flex min-h-0 flex-1 flex-col justify-center gap-1 overflow-y-auto pr-1">
             {news.map((n, i) => (
@@ -684,6 +695,7 @@ const PANEL_ROWS: PanelRowDef[] = [
 ];
 
 export default function GoldDashboard() {
+  const { t } = useI18n();
   const { isFullscreen, toggle } = useFullscreen();
   const { data, error } = usePolling(() => api.gold(), POLL.MINUTE);
   const summary = useMemo(() => ({ data, error }), [data, error]);
@@ -691,18 +703,18 @@ export default function GoldDashboard() {
   return (
     <div className="flex min-h-screen flex-col bg-db-canvas text-db-primary lg:h-screen lg:overflow-hidden">
       <DashboardHeader
-        title="黄金观察"
+        title={t("gold.title")}
         subtitle="GOLD WATCH"
         accent="gold"
-        tagline="金价实时 · 走势 · 美债收益率 · 实际利率 · 央行购金 · 通胀与 Fed · 黄金新闻"
+        tagline={t("gold.tagline")}
         linkTo="/"
-        linkLabel="市场驾驶舱"
+        linkLabel={t("nav.market")}
         linkBack
         links={[
-          { to: "/", label: "市场驾驶舱" },
-          { to: "/goods", label: "商品价格" },
-          { to: "/ai", label: "AI 观察" },
-          { to: "/fin", label: "财报窗口" },
+          { to: "/", label: t("nav.market") },
+          { to: "/goods", label: t("nav.goods") },
+          { to: "/ai", label: t("nav.ai") },
+          { to: "/fin", label: t("nav.fin") },
         ]}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggle}

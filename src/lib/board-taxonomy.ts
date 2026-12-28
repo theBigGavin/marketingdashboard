@@ -81,7 +81,9 @@ export function groupBoardsByScope<T extends { code: string }>(items: T[]): Boar
   return [...groups.values()];
 }
 
-/** 榜单口径摘要, 如 "申万二级行业 · 单一层级 · 124 个" / "申万一级行业 31 个 + 申万二级行业 124 个(分层)" */
+/** 榜单口径摘要(zh 原文), 如 "申万二级行业 · 单一层级 · 124 个" / "申万一级行业 31 个 + 申万二级行业 124 个(分层)"
+ *  本库刻意不依赖 i18n(口径数据即事实, 回归测试断言恒定), 摘要模板与组名的翻译在渲染处完成:
+ *  见 SectorPanel 的 board.summary.single/part/detail + labelOf。 */
 export function boardScopeSummary<T extends { code: string }>(items: T[]): string {
   const groups = groupBoardsByScope(items);
   if (!groups.length) return "";

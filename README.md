@@ -54,6 +54,7 @@ Or with Docker: `docker build -t mrd . && docker run -p 3000:3000 mrd` — zero 
 - **🏷️ Commodity prices page (/goods)** — Main-contract futures daily trends across 6 groups (precious / base / ferrous / energy-chem / agri / international energy) with 30d–365d ranges, plus Sunsirs spot quotes (accumulated daily) and spot–futures basis tables
 - **📰 7×24 news flash** — Scrolling global financial news with auto-highlighted macro keywords and industry-chain mentions
 - **🤖 MCP server built in** — AI agents call market data directly over `/mcp` (5 public tools, no key needed); also installable as a DeepSeek Harness plugin: `dsh plugin --profile web add github:theBigGavin/marketingdashboard`
+- **🌐 Bilingual UI (zh / en)** — Zero-dependency in-house i18n: `?lang=en|zh` > `localStorage mrd_lang` > browser language; EN/中 toggle in the header. Only UI chrome is translated — backend market data stays verbatim. See [`docs/i18n.md`](docs/i18n.md)
 - **🖥️ Installable desktop app** — Built-in PWA support (Web Manifest + Service Worker); install from the browser address bar and run in a standalone window
 - **🍎 Native macOS app** — Swift WKWebView thin shell, follows the same pattern as Android TV
 - **📺 Android TV app** — Native WebView shell (`android-tv/`) with D-pad spatial navigation, fullscreen panel zoom (proportional scaling + slideshow), split-flap ticker, tuned for legacy engines and weak GPUs

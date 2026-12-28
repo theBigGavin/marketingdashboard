@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import type { BoardFlow } from "@/lib/api";
-import { TNUM } from "@/lib/format";
+import { TNUM, unit } from "@/lib/format";
 import { useElementSize } from "@/hooks/useElementSize";
 import { GRID, ZERO, AXIS, CROSSHAIR, FLAT } from "@/lib/colors";
+import { useI18n } from "@/i18n";
 
 /** 流入红色系 / 流出绿色系(按排名渐变) */
 const REDS = ["#fb7185", "#f43f5e", "#fca5a5", "#fb923c", "#fdba74", "#e11d48", "#fecdd3", "#fda4af", "#fcd34d", "#fbbf24"];
@@ -39,6 +40,7 @@ export function BoardFlowChart({ flows, progress = 1, labelMode = "end", selecte
   selected?: string | null;
   onSelect?: (sel: { code: string; name: string } | null) => void;
 }) {
+  const { t } = useI18n();
   const { ref: boxRef, size } = useElementSize();
   // 点击选中的板块 code(null = 全部显示); 受控模式(selected 已提供)时以外部为准
   const [internalSel, setInternalSel] = useState<string | null>(null);
@@ -114,7 +116,7 @@ export function BoardFlowChart({ flows, progress = 1, labelMode = "end", selecte
             {chart.ticks.map((t, i) => (
               <g key={i}>
                 <line x1={PLOT_LEFT} y1={t.y} x2={chart.W - chart.labelW - PLOT_INSET} y2={t.y} stroke={GRID} strokeWidth={1} />
-                <text x={AXIS_TEXT_X} y={t.y + 3} fontSize={9} fill={CROSSHAIR} style={TNUM}>{(t.v / 1e8).toFixed(0)}亿</text>
+                <text x={AXIS_TEXT_X} y={t.y + 3} fontSize={9} fill={CROSSHAIR} style={TNUM}>{unit(t.v / 1e8, "亿")}</text>
               </g>
             ))}
             <line x1={PLOT_LEFT} y1={chart.Y(0)} x2={chart.W - chart.labelW - PLOT_INSET} y2={chart.Y(0)} stroke={ZERO} strokeWidth={1} />
@@ -202,7 +204,7 @@ export function BoardFlowChart({ flows, progress = 1, labelMode = "end", selecte
           )}
         </>
       ) : (
-        <div className="flex h-full items-center justify-center text-body text-db-faint">板块资金流加载中…</div>
+        <div className="flex h-full items-center justify-center text-body text-db-faint">{t("flow.loading")}</div>
       )}
     </div>
   );

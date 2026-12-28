@@ -8,12 +8,20 @@ import { clsChg, fmtPct } from "@/lib/format";
 import { useElementSize } from "@/hooks/useElementSize";
 import { AsyncContent, TabBar } from "../SharedUI";
 import { computePeerComparison, prevPeriodFn, type PeerMetric } from "./peer-math";
+import { useI18n } from "@/i18n";
+import { labelOf, nameZh } from "@/i18n/glossary";
 
 type Mode = "table" | "radar";
-const MODE_TABS: { key: Mode; label: string }[] = [
-  { key: "radar", label: "雷达" },
-  { key: "table", label: "表格" },
+/** labelKey 而非 label: 文案在渲染处过 t()(语言态只在组件里) */
+const MODE_TABS: { key: Mode; labelKey: string }[] = [
+  { key: "radar", labelKey: "fin.peer.viewRadar" },
+  { key: "table", labelKey: "fin.peer.viewTable" },
 ];
+
+/** peer-math 的指标 label 是中文事实源, 渲染处按 key 查字典(同 labelOf 语义) */
+const METRIC_KEYS: Record<PeerMetric["key"], string> = {
+  np: "fin.peer.mNp", py: "fin.peer.mPy", ry: "fin.peer.mRy", roe: "fin.peer.mRoe", eps: "fin.peer.mEps",
+};
 
 /** 数值比较条: 公司值 vs 行业均值, 相对宽度指示 */
 function CmpBar({ val, avg }: { val: number; avg: number }) {
@@ -56,6 +64,7 @@ function formatMetric(m: PeerMetric, count: number): MetricText {
 
 /** 同行对比: 表格(公司指标 vs 行业均值/排名) + 雷达图 */
 export function FinPeerPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const [mode, setMode] = useState<Mode>("radar");
   const { company, period } = useFin();
 
@@ -79,7 +88,7 @@ export function FinPeerPanel({ className = "", ...zoomProps }: { className?: str
     if (!peerData?.radar.length) return null;
     return peerData.radar.map((axis, i) => {
       const f = formatMetric(peerData.metrics[i], peerData.count);
-      return { label: axis.label, company: axis.company, peer: axis.peer, companyStr: f.companyStr, peerStr: f.peerStr };
+      return { labelKey: METRIC_KEYS[peerData.metrics[i].key], company: axis.company, peer: axis.peer, companyStr: f.companyStr, peerStr: f.peerStr };
     });
   }, [peerData]);
 
@@ -89,41 +98,41 @@ export function FinPeerPanel({ className = "", ...zoomProps }: { className?: str
     <Panel
       className={className}
       {...zoomProps}
-      title="同业对比"
+      title={t("fin.peer.title")}
       icon={<GitCompare size={14} />}
       accent="#a78bfa"
       right={
-        <TabBar tabs={MODE_TABS} active={mode} onChange={setMode} accent="violet" />
+        <TabBar tabs={MODE_TABS.map((x) => ({ key: x.key, label: t(x.labelKey) }))} active={mode} onChange={setMode} accent="violet" />
       }
     >
       {!company.code ? (
         <div className="flex h-full items-center justify-center text-body text-db-faint">
-          ← 从榜单选入公司
+          {t("fin.peer.pickHint")}
         </div>
       ) : (
-        <AsyncContent loading={loading} error={error} empty={!hasPeer || !peerData || !finData} emptyMessage="未找到该公司行业信息" onRetry={retry}>
+        <AsyncContent loading={loading} error={error} empty={!hasPeer || !peerData || !finData} emptyMessage={t("fin.peer.noIndustry")} onRetry={retry}>
           {peerData && finData && (mode === "table" ? (
         <div className="flex h-full min-h-0 flex-col">
           {/* 行业头部 */}
           <div className="flex shrink-0 items-center gap-2 border-b border-db-subtle/60 px-2 py-1">
-            <span className="text-body font-semibold text-violet-300">{peerData.industry}</span>
+            <span className="text-body font-semibold text-violet-300">{labelOf(peerData.industry ?? "")}</span>
             <span className="text-caption text-db-muted">
-              共 {peerData.count} 家
-              {peerData.inBoard && !peerData.usePrev && peerData.count > 0 ? " · 排名第" : ""}
+              {t("fin.peer.totalCompanies", { n: peerData.count })}
+              {peerData.inBoard && !peerData.usePrev && peerData.count > 0 ? ` ${t("fin.peer.rankPrefix")}` : ""}
             </span>
             {!peerData.inBoard && (
-              <span className="text-micro text-amber-400/70">(未入榜,仅对比均值)</span>
+              <span className="text-micro text-amber-400/70">{t("fin.peer.notRanked")}</span>
             )}
             {peerData.usePrev && (
-              <span className="text-micro text-amber-400/70">(当期样本不足,引用上期全市场数据)</span>
+              <span className="text-micro text-amber-400/70">{t("fin.peer.prevPeriod")}</span>
             )}
           </div>
           {/* 表头 */}
           <div className="flex shrink-0 items-center gap-2 border-b border-db-subtle/60 px-2 py-0.5 text-caption text-db-muted">
-            <span className="w-[48px] shrink-0">指标</span>
-            <span className="min-w-0 flex-1 text-right">{finData.name.length > 6 ? finData.name.slice(0, 6) : finData.name}</span>
-            <span className="w-[52px] shrink-0 text-right">行业均值</span>
-            <span className="w-[36px] shrink-0 text-right">排名</span>
+            <span className="w-[48px] shrink-0">{t("fin.peer.colMetric")}</span>
+            <span className="min-w-0 flex-1 text-right">{nameZh(finData.name).length > 6 ? nameZh(finData.name).slice(0, 6) : nameZh(finData.name)}</span>
+            <span className="w-[52px] shrink-0 text-right">{t("fin.peer.industryAvg")}</span>
+            <span className="w-[36px] shrink-0 text-right">{t("fin.peer.colRank")}</span>
           </div>
           {/* 行 */}
           <div className="min-h-0 flex-1 overflow-y-auto py-0.5">
@@ -132,7 +141,7 @@ export function FinPeerPanel({ className = "", ...zoomProps }: { className?: str
               return (
                 <div key={m.label} className="flex flex-col border-b border-db-subtle/60 px-2 py-1 hover:bg-db-subtle/40">
                   <div className="flex items-center gap-2">
-                    <span className="w-[48px] shrink-0 text-meta text-db-tertiary">{m.label}</span>
+                    <span className="w-[48px] shrink-0 text-meta text-db-tertiary">{t(METRIC_KEYS[m.key])}</span>
                     <span className={`min-w-0 flex-1 text-right text-body font-semibold ${f.colorCls ?? "text-db-primary"}`} style={TNUM}>
                       {f.companyStr}
                     </span>
@@ -164,11 +173,12 @@ export function FinPeerPanel({ className = "", ...zoomProps }: { className?: str
 }
 
 /** 雷达图: SVG 多边形 + 轴标签, 自适应面板大小 */
-function RadarChart({ axes, companyName }: { axes: { label: string; company: number; peer: number; companyStr: string; peerStr: string }[]; companyName: string }) {
+function RadarChart({ axes, companyName }: { axes: { labelKey: string; company: number; peer: number; companyStr: string; peerStr: string }[]; companyName: string }) {
+  const { t } = useI18n();
   const n = axes.length;
   const { ref: boxRef, size } = useElementSize();
 
-  if (n < 3) return <div className="flex h-full items-center justify-center text-body text-db-faint">需要至少 3 项指标</div>;
+  if (n < 3) return <div className="flex h-full items-center justify-center text-body text-db-faint">{t("fin.peer.needMetrics")}</div>;
 
   const { w: W, h: H } = size;
   const padding = 28;
@@ -233,7 +243,7 @@ function RadarChart({ axes, companyName }: { axes: { label: string; company: num
           return (
             <g key={i}>
               <text x={outer.x} y={nameY} fontSize={fontSize} fill="#94a3b8" textAnchor="middle" style={TNUM}>
-                {a.label}
+                {t(a.labelKey)}
               </text>
               <text x={outer.x} y={nameY + fontSize * 1.05} fontSize={fontSize * 0.88} fill="#a78bfa" textAnchor="middle" style={TNUM}>
                 {a.companyStr}
@@ -251,12 +261,12 @@ function RadarChart({ axes, companyName }: { axes: { label: string; company: num
         <span className="flex items-center gap-1">
           <span className="inline-block h-2 w-3 rounded-sm bg-violet-400/40" />
           <span className="text-db-tertiary">
-            {companyName.length > 6 ? companyName.slice(0, 6) : companyName}
+            {nameZh(companyName).length > 6 ? nameZh(companyName).slice(0, 6) : nameZh(companyName)}
           </span>
         </span>
         <span className="flex items-center gap-1">
           <span className="inline-block h-2 w-3 rounded-sm border border-amber-400/50 bg-amber-400/10" />
-          <span className="text-db-muted">行业均值</span>
+          <span className="text-db-muted">{t("fin.peer.industryAvg")}</span>
         </span>
       </div>
     </div>

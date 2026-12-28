@@ -2,6 +2,7 @@
 
 import { TNUM, fmtYi } from "@/lib/format";
 import { normalizeStockCode as prefixCode } from "@/lib/code";
+import { t } from "@/i18n";
 
 export { TNUM, fmtYi, prefixCode };
 
@@ -23,3 +24,13 @@ const FORECAST_GOOD = new Set(["预增", "略增", "扭亏", "减亏"]);
 const FORECAST_BAD = new Set(["预减", "略减", "首亏", "增亏"]);
 export const forecastTone = (type: string): "good" | "bad" | "neutral" =>
   FORECAST_GOOD.has(type) ? "good" : FORECAST_BAD.has(type) ? "bad" : "neutral";
+
+/** 预告类型 → 字典 key(后端返回的中文类型是数据事实, en 模式查字典译名) */
+const FORECAST_KEYS: Record<string, string> = {
+  预增: "fin.fc.preIncrease", 略增: "fin.fc.increase", 扭亏: "fin.fc.turnLoss", 减亏: "fin.fc.reduceLoss",
+  预减: "fin.fc.preDecrease", 略减: "fin.fc.decrease", 首亏: "fin.fc.firstLoss", 增亏: "fin.fc.increaseLoss",
+};
+export const forecastTypeLabel = (type: string): string => {
+  const key = FORECAST_KEYS[type];
+  return key ? t(key) : type;
+};

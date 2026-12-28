@@ -6,6 +6,8 @@ import { usePolling } from "@/hooks/usePolling";
 import { useQuotes } from "@/lib/market";
 import { api } from "@/lib/api";
 import { ALL_GOODS_SINA, GOODS, type GoodsGroupId } from "@/config/goods";
+import { useI18n } from "@/i18n";
+import { labelOf, nameZh } from "@/i18n/glossary";
 
 const RANGES = [30, 90, 180, 365] as const;
 
@@ -18,6 +20,7 @@ interface GoodsTrendPanelProps extends PanelZoomProps {
 
 /** 商品期货日线趋势面板: 分组品种行 + 区间切换(30/90/180/365 天) */
 export function GoodsTrendPanel({ group, title, accent, className = "", ...zoomProps }: GoodsTrendPanelProps) {
+  const { t } = useI18n();
   const [range, setRange] = useState<number>(90);
   const defs = useMemo(() => GOODS.filter((g) => g.group === group), [group]);
 
@@ -67,8 +70,8 @@ export function GoodsTrendPanel({ group, title, accent, className = "", ...zoomP
             <QuoteRow
               key={g.code}
               code={g.sina}
-              name={g.name}
-              unit={g.unit}
+              name={nameZh(g.name)}
+              unit={labelOf(g.unit)}
               price={q?.price}
               pct={q?.pct}
               spark
@@ -76,7 +79,7 @@ export function GoodsTrendPanel({ group, title, accent, className = "", ...zoomP
             />
           );
         })}
-        {!dailies && <div className="p-4 text-center text-meta text-db-faint">日线数据加载中…</div>}
+        {!dailies && <div className="p-4 text-center text-meta text-db-faint">{t("goodsTrend.loading")}</div>}
       </div>
     </Panel>
   );
