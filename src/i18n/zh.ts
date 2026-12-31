@@ -54,6 +54,8 @@ export const zh = {
   "star.go": "去 Star",
   "panel.zoomIn": "放大",
   "panel.zoomOut": "缩小",
+  "panel.copyLink": "复制面板链接",
+  "panel.linkCopied": "已复制",
   "tape.treasuryYield": "美债{tenor}收益率",
 
   /* ── 登录页 / Pro 预注册落地页 ── */

@@ -54,6 +54,8 @@ export const en = {
   "star.go": "Star it",
   "panel.zoomIn": "Zoom in",
   "panel.zoomOut": "Zoom out",
+  "panel.copyLink": "Copy link to panel",
+  "panel.linkCopied": "Copied",
   "tape.treasuryYield": "US Treasury {tenor}",
 
   /* ── Login page / Pro pre-registration landing ── */
