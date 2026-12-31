@@ -8,20 +8,23 @@ import { fmtTime } from "@/lib/format";
 import { isTv } from "@/lib/tv";
 import { MACRO_KEYWORDS, CHAINS } from "@/config/dashboard";
 import { AsyncContent } from "./SharedUI";
+import { useI18n } from "@/i18n";
+import { labelOf } from "@/i18n/glossary";
 
-/** 快讯关键词打标 */
-function tagOf(item: NewsItem): { label: string; color: string } | null {
+/** 快讯关键词打标: chain 名走 labelOf(专有名词表), 宏观/政策走字典 */
+function tagOf(item: NewsItem, t: (key: string) => string): { label: string; color: string } | null {
   const text = `${item.title}${item.content}`;
   for (const c of CHAINS) {
-    if (c.keywords.some((k) => text.includes(k))) return { label: c.name, color: "#22d3ee" };
+    if (c.keywords.some((k) => text.includes(k))) return { label: labelOf(c.name), color: "#22d3ee" };
   }
-  if (MACRO_KEYWORDS.some((k) => text.includes(k))) return { label: "宏观", color: "#fbbf24" };
-  if (/央行|降准|降息|MLF|LPR/.test(text)) return { label: "政策", color: "#fbbf24" };
+  if (MACRO_KEYWORDS.some((k) => text.includes(k))) return { label: t("news.tag.macro"), color: "#fbbf24" };
+  if (/央行|降准|降息|MLF|LPR/.test(text)) return { label: t("news.tag.policy"), color: "#fbbf24" };
   return null;
 }
 
 function NewsRow({ item, isNew }: { item: NewsItem; isNew: boolean }) {
-  const tag = tagOf(item);
+  const { t } = useI18n();
+  const tag = tagOf(item, t);
   return (
     <article className={`rounded border-l-2 px-2.5 py-2 transition-colors ${isNew ? "border-cyan-400 bg-cyan-500/5" : "border-db-border/50 hover:bg-db-subtle/30"}`}>
       <div className="flex items-center gap-2">
@@ -41,6 +44,7 @@ function NewsRow({ item, isNew }: { item: NewsItem; isNew: boolean }) {
 
 /** 7x24 实时快讯 */
 export function NewsPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
+  const { t } = useI18n();
   const { data, error } = useSharedPolling<NewsItem[]>("news:60", () => api.news(60), POLL.NEWS);
   const [newIds, setNewIds] = useState<Set<number>>(new Set());
   const seenRef = useRef<Set<number>>(new Set());
@@ -63,13 +67,13 @@ export function NewsPanel({ className = "", ...zoomProps }: { className?: string
     <Panel
       className={className}
       {...zoomProps}
-      title="实时热点 · 7×24 快讯"
+      title={t("news.title")}
       icon={<Rss size={14} />}
       accent="#f472b6"
       right={
         <label className="flex cursor-pointer items-center gap-1.5 text-meta text-db-tertiary">
           <input type="checkbox" checked={autoScroll} onChange={(e) => setAutoScroll(e.target.checked)} className="accent-cyan-400" />
-          自动滚动 · {todayCount}条
+          {t("news.autoScroll", { n: todayCount })}
         </label>
       }
     >

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Check, Link2, ZoomIn, ZoomOut } from "lucide-react";
 import { isPanelHash, panelAnchor, panelLink } from "@/lib/panel-link";
 import { isTv } from "@/lib/tv";
+import { useI18n } from "@/i18n";
 import { ZoomCtx } from "./ZoomCtx";
 
 export interface PanelZoomProps {
@@ -22,6 +23,7 @@ interface PanelProps extends PanelZoomProps {
 
 /** 复制本面板深链; 复制成功后图标短暂变为对勾 */
 function CopyPanelLink({ panelId }: { panelId: string }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -35,10 +37,10 @@ function CopyPanelLink({ panelId }: { panelId: string }) {
       setCopied(true);
     } catch {
       // 非安全上下文(局域网 http)没有 clipboard API: 弹窗让用户手动复制
-      window.prompt("复制面板链接", link);
+      window.prompt(t("panel.copyLink"), link);
     }
   };
-  const label = copied ? "已复制" : "复制面板链接";
+  const label = copied ? t("panel.linkCopied") : t("panel.copyLink");
   return (
     <button
       type="button"
@@ -69,6 +71,7 @@ export function Panel({
   isZoomed = false,
   onToggleZoom,
 }: PanelProps) {
+  const { t } = useI18n();
   // 打开深链时滚动到目标面板(窄屏下面板纵向堆叠, 目标可能在首屏之外)
   useEffect(() => {
     if (panelId && isPanelHash(window.location.hash, panelId)) {
@@ -177,7 +180,7 @@ export function Panel({
               <button
                 type="button"
                 onClick={() => onToggleZoom(panelId)}
-                title={isZoomed ? "缩小" : "放大"}
+                title={isZoomed ? t("panel.zoomOut") : t("panel.zoomIn")}
                 className={`flex h-[22px] w-[22px] items-center justify-center rounded border transition-colors ${
                   isZoomed
                     ? "border-cyan-500/60 bg-cyan-500/10 text-cyan-300"

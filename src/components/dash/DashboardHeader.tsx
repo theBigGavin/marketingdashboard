@@ -4,6 +4,7 @@ import { ArrowLeft, Github, Maximize2, Minimize2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useClock } from "@/hooks/useClock";
 import { isTv } from "@/lib/tv";
+import { useI18n } from "@/i18n";
 
 type Accent = "cyan" | "violet" | "gold";
 
@@ -52,6 +53,7 @@ export function DashboardHeader({
   onToggleFullscreen: () => void;
 }) {
   const now = useClock(isTv ? 60000 : 1000); // TV 弱 GPU: 每秒重绘整个 Header 代价高, 降到每分钟
+  const { t, lang, setLang } = useI18n();
   const [stars, setStars] = useState<number | null>(null);
   useEffect(() => {
     // GitHub star 数: 走自家 /api/repo-stats (1h 缓存, 防 GitHub API 限流); 失败静默隐藏
@@ -69,7 +71,8 @@ export function DashboardHeader({
   const mm = String(now.getMinutes()).padStart(2, "0");
   const ss = String(now.getSeconds()).padStart(2, "0");
   const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const week = ["日", "一", "二", "三", "四", "五", "六"][now.getDay()];
+  // 星期表头按语言取(zh: 日一二三四五六 → "星期一"; en: Sun_Mon_… → "Mon"), 下标同为 getDay()
+  const week = t("header.weekdays").split("_")[now.getDay()];
 
   return (
     <header className="titlebar flex h-9 shrink-0 items-center gap-3 border-b border-db-border/50 bg-gradient-to-r from-db-header via-db-panel to-db-header">
@@ -102,11 +105,11 @@ export function DashboardHeader({
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
             </span>
-            实时行情
+            {t("header.live")}
           </span>
         )}
         <span className="hidden text-meta text-db-tertiary md:inline" style={{ fontVariantNumeric: "tabular-nums" }}>
-          {dateStr} 星期{week}
+          {dateStr} {t("header.weekday", { week })}
         </span>
         <span className="rounded border border-db-border/60 bg-db-subtle/40 px-2 py-px font-mono text-panel-title font-bold text-cyan-300">
           {hh}:{mm}{isTv ? "" : <span className="text-cyan-600">:{ss}</span>}
@@ -116,7 +119,7 @@ export function DashboardHeader({
             href={githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            title={`GitHub 仓库${stars ? ` · ${stars} stars` : ""}`}
+            title={t("header.ghTitle", { suffix: stars ? t("header.ghStars", { stars }) : "" })}
             className="flex h-[22px] items-center gap-1 rounded border border-db-border/60 bg-db-subtle/40 px-1.5 text-db-tertiary transition-colors hover:border-cyan-500/60 hover:text-cyan-300"
           >
             <Github size={12} />
@@ -129,10 +132,19 @@ export function DashboardHeader({
         )}
         <button
           onClick={onToggleFullscreen}
-          title={isFullscreen ? "退出全屏" : "全屏显示"}
+          title={isFullscreen ? t("header.exitFullscreen") : t("header.fullscreen")}
           className="flex h-[22px] w-[22px] items-center justify-center rounded border border-db-border/60 bg-db-subtle/40 text-db-tertiary transition-colors hover:border-cyan-500/60 hover:text-cyan-300"
         >
           {isFullscreen ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
+        </button>
+        {/* 中/EN 切换: 点击即切换并持久化(mrd_lang), 全站订阅者同步重渲染 */}
+        <button
+          onClick={() => setLang(lang === "zh" ? "en" : "zh")}
+          title={t("header.lang")}
+          {...(isTv ? { "data-tv-focusable": true, tabIndex: -1 } : {})}
+          className="flex h-[22px] items-center justify-center rounded border border-db-border/60 bg-db-subtle/40 px-1.5 font-mono text-micro font-bold text-db-tertiary transition-colors hover:border-cyan-500/60 hover:text-cyan-300"
+        >
+          {lang === "zh" ? "EN" : "中"}
         </button>
       </div>
     </header>

@@ -12,7 +12,8 @@ interface FinCtx {
   /** 宏观面板报告期(当期=披露中, 上一期=全市场完整数据) */
   period: string;
   setPeriod: (p: string) => void;
-  periods: { value: string; label: string }[];
+  /** base 为纯期号("25Q3"), 后缀"·披露"在渲染处过 t()(en 下为 " · filing") */
+  periods: { value: string; base: string; disclosing: boolean }[];
 }
 
 const DEFAULT_COMPANY: FinCompany = { code: "sh600519", name: "贵州茅台" };
@@ -43,8 +44,8 @@ const CUR = currentPeriod();
 const PREV = prevPeriod(CUR);
 // 标题栏 pill 文案从简: 当期标"披露", 上一期只留期号
 const PERIOD_OPTIONS = [
-  { value: CUR, label: `${periodLabel(CUR)}·披露` },
-  { value: PREV, label: periodLabel(PREV) },
+  { value: CUR, base: periodLabel(CUR), disclosing: true },
+  { value: PREV, base: periodLabel(PREV), disclosing: false },
 ];
 
 const FinContext = createContext<FinCtx>({

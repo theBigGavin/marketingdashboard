@@ -5,6 +5,7 @@ import { usePolling } from "@/hooks/usePolling";
 import { api } from "@/lib/api";
 import { POLL } from "@/lib/intervals";
 import { clsChg, fmtYuan } from "@/lib/format";
+import { useI18n } from "@/i18n";
 
 /** 实时资金流向 — 个股主力净流入 TOP(东财口径)。
  *  sectorFilter: 点击板块资金流向图选中的板块 → 拉该板块成分股主力净流入排行(东财 fs=b:板块代码) */
@@ -14,6 +15,7 @@ export function MoneyFlowPanel({
   onClearSector,
   ...zoomProps
 }: { className?: string; sectorFilter?: { code: string; name: string } | null; onClearSector?: () => void } & PanelZoomProps) {
+  const { t } = useI18n();
   const { data, error } = usePolling(
     () => (sectorFilter ? api.boardMoneyflow(sectorFilter.code, 15) : api.moneyflow(15)),
     POLL.MONEYFLOW,
@@ -26,7 +28,7 @@ export function MoneyFlowPanel({
     <Panel
       className={className}
       {...zoomProps}
-      title="主力净流入排行"
+      title={t("flow.unit")}
       icon={<ArrowLeftRight size={14} />}
       accent="#fb7185"
       right={
@@ -37,7 +39,7 @@ export function MoneyFlowPanel({
               <button
                 type="button"
                 onClick={onClearSector}
-                title="清除筛选"
+                title={t("flow.unitClear")}
                 className="rounded hover:text-rose-100"
               >
                 <X size={11} />
@@ -45,7 +47,7 @@ export function MoneyFlowPanel({
             </span>
           )}
           <span className="text-meta text-db-muted">
-            {sectorFilter ? `板块内 ${data?.length ?? 0} 只` : `TOP15 合计`}
+            {sectorFilter ? t("flow.boardCount", { n: data?.length ?? 0 }) : t("flow.topTotal")}
             <span className={clsChg(total)}> {fmtYuan(total)}</span>
           </span>
         </span>
@@ -53,8 +55,8 @@ export function MoneyFlowPanel({
     >
       <div className="h-full overflow-y-auto p-1.5">
         <div className="flex items-center justify-between px-2 py-1 text-meta text-db-muted">
-          <span>个股 · 主力净额/净占比</span>
-          <span>成交额 · 现价</span>
+          <span>{t("flow.unitSub")}</span>
+          <span>{t("flow.tradeSub")}</span>
         </div>
         {data?.map((s) => (
           <QuoteRow
@@ -70,12 +72,12 @@ export function MoneyFlowPanel({
         ))}
         {data && data.length === 0 && sectorFilter && (
           <div className="p-6 text-center text-body text-db-faint">
-            该板块暂无成分股主力净流入数据（可能已退市/停牌或无交易）
+            {t("flow.emptyBoard")}
           </div>
         )}
         {!data && (
           <div className="p-6 text-center text-body text-db-faint">
-            {error ? <span className="text-rose-400/80">资金流数据源连接失败,自动重试中…<br />{error}</span> : "资金流数据加载中…"}
+            {error ? <span className="text-rose-400/80">{t("flow.errorRetrying2")}<br />{error}</span> : t("flow.loading2")}
           </div>
         )}
       </div>

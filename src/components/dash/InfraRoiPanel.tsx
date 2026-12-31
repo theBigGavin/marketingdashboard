@@ -5,12 +5,14 @@ import { api } from "@/lib/api";
 import { useRetryPolling } from "@/hooks/useRetryPolling";
 import { POLL } from "@/lib/intervals";
 import { seriesPath } from "./infra-chart-math";
+import { useI18n } from "@/i18n";
 
 const fmtM = (v: number) => (v >= 1e3 ? `${(v / 1e3).toFixed(1)}k` : v >= 100 ? `${Math.round(v)}` : v >= 1 ? `${v.toFixed(1)}` : v.toFixed(3));
 
 /** 单图多轴剪刀差: 左轴(log) 成本vs售价 + 右轴 ROI + CapEx/电网(常显) */
 export const InfraRoiPanel = memo(function InfraRoiPanel({ className, panelId, isZoomed, onToggleZoom }: PanelZoomProps & { className?: string }) {
   const { data, error, loading, retry } = useRetryPolling(() => api.aiInfra(), POLL.AA_MODELS);
+  const { t } = useI18n();
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 400, h: 240 });
   const [hover, setHover] = useState<number | null>(null);
@@ -72,15 +74,15 @@ export const InfraRoiPanel = memo(function InfraRoiPanel({ className, panelId, i
   }, [data, size]);
 
   if (loading) return (
-    <Panel title="AI 基础设施资本出清与复合 ROI" icon={<Activity size={14} />} accent="#fbbf24" className={className} panelId={panelId} isZoomed={isZoomed} onToggleZoom={onToggleZoom}>
-      <div className="flex h-full items-center justify-center text-body text-db-faint">加载中…</div>
+    <Panel title={t("roi.title")} icon={<Activity size={14} />} accent="#fbbf24" className={className} panelId={panelId} isZoomed={isZoomed} onToggleZoom={onToggleZoom}>
+      <div className="flex h-full items-center justify-center text-body text-db-faint">{t("common.loadingShort")}</div>
     </Panel>
   );
   if (error) return (
-    <Panel title="AI 基础设施资本出清与复合 ROI" icon={<Activity size={14} />} accent="#fbbf24" className={className} panelId={panelId} isZoomed={isZoomed} onToggleZoom={onToggleZoom}>
+    <Panel title={t("roi.title")} icon={<Activity size={14} />} accent="#fbbf24" className={className} panelId={panelId} isZoomed={isZoomed} onToggleZoom={onToggleZoom}>
       <div className="flex h-full flex-col items-center justify-center gap-2 text-body text-red-400">
-        <span>数据异常: {error}</span>
-        <button onClick={retry} className="rounded border border-slate-600 px-2 py-0.5 text-db-secondary hover:bg-db-border/50">重试</button>
+        <span>{t("common.dataError", { error })}</span>
+        <button onClick={retry} className="rounded border border-slate-600 px-2 py-0.5 text-db-secondary hover:bg-db-border/50">{t("roi.retry")}</button>
       </div>
     </Panel>
   );
@@ -89,7 +91,7 @@ export const InfraRoiPanel = memo(function InfraRoiPanel({ className, panelId, i
 
   return (
     <Panel
-      title="AI 基础设施资本出清与复合 ROI"
+      title={t("roi.title")}
       icon={<Activity size={14} />}
       accent="#fbbf24"
       className={className}
@@ -100,12 +102,12 @@ export const InfraRoiPanel = memo(function InfraRoiPanel({ className, panelId, i
       <div className="flex h-full flex-col p-2 pt-1">
         {/* 图例 + 剪刀差状态 */}
         <div className="flex shrink-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 pb-1 text-caption">
-          <span className="flex items-center gap-1"><span className="inline-block h-[3px] w-3.5 rounded bg-infra-price" />售价 <span className="text-db-faint">($/M)</span></span>
-          <span className="flex items-center gap-1"><span className="inline-block h-[3px] w-3.5 rounded bg-infra-cost" />生产成本 <span className="text-db-faint">($/M)</span></span>
-          <span className="flex items-center gap-1"><span className="inline-block h-[3px] w-3.5 rounded bg-infra-roi" />AI专项ROI <span className="text-db-faint">(右轴%)</span></span>
-          <span className="flex items-center gap-1"><span className="inline-block h-[3px] w-3.5 rounded bg-infra-capex" />CapEx <span className="text-db-faint">($B, 归一)</span></span>
-          <span className="flex items-center gap-1"><span className="inline-block h-[3px] w-3.5 rounded bg-infra-grid" />电网 <span className="text-db-faint">(指数, 归一)</span></span>
-          <span className="ml-auto text-db-faint">历史 2022-2026 · 预测 2027-2035</span>
+          <span className="flex items-center gap-1"><span className="inline-block h-[3px] w-3.5 rounded bg-infra-price" />{t("roi.colPrice")} <span className="text-db-faint">($/M)</span></span>
+          <span className="flex items-center gap-1"><span className="inline-block h-[3px] w-3.5 rounded bg-infra-cost" />{t("roi.colCost")} <span className="text-db-faint">($/M)</span></span>
+          <span className="flex items-center gap-1"><span className="inline-block h-[3px] w-3.5 rounded bg-infra-roi" />{t("roi.colAiCapex")} <span className="text-db-faint">{t("roi.axisRightPct")}</span></span>
+          <span className="flex items-center gap-1"><span className="inline-block h-[3px] w-3.5 rounded bg-infra-capex" />CapEx <span className="text-db-faint">{t("roi.colNormB")}</span></span>
+          <span className="flex items-center gap-1"><span className="inline-block h-[3px] w-3.5 rounded bg-infra-grid" />{t("roi.grid")} <span className="text-db-faint">{t("roi.colNormIndex")}</span></span>
+          <span className="ml-auto text-db-faint">{t("roi.historyNote")}</span>
         </div>
         {/* 主图 */}
         <div ref={observe} className="relative min-h-0 flex-1">
@@ -131,7 +133,7 @@ export const InfraRoiPanel = memo(function InfraRoiPanel({ className, panelId, i
               {chart.rTicks.map((t) => <line key={`r${t}`} x1={chart.PL} y1={chart.rY(t)} x2={size.w - chart.PR} y2={chart.rY(t)} stroke="rgba(148,163,184,0.08)" strokeWidth={0.5} strokeDasharray="2 3" />)}
               {/* 预测区分隔线: 2026(实际)与2027(预测)之间 — X(4.5) */}
               <line x1={chart.X(4.5)} y1={chart.PT} x2={chart.X(4.5)} y2={size.h - chart.PB} stroke="rgba(251,191,36,0.35)" strokeWidth={0.8} strokeDasharray="4 3" />
-              <text x={chart.X(5)} y={chart.PT + 7} fill="#fbbf24" fontSize={8} fontFamily="monospace" opacity={0.7}>预测→</text>
+              <text x={chart.X(5)} y={chart.PT + 7} fill="#fbbf24" fontSize={8} fontFamily="monospace" opacity={0.7}>{t("roi.forecastArrow")}</text>
               {/* 十字准线 */}
               {hover != null && <line x1={chart.X(hover)} y1={chart.PT} x2={chart.X(hover)} y2={size.h - chart.PB} stroke="rgba(148,163,184,0.5)" strokeWidth={0.8} />}
               {/* 预测虚线 */}
@@ -167,22 +169,22 @@ export const InfraRoiPanel = memo(function InfraRoiPanel({ className, panelId, i
               style={{ left: Math.min(Math.max(chart.X(hover) - 75, 4), size.w - 165), top: 4 }}
             >
               <div className="mb-1 flex items-baseline justify-between gap-3 text-meta">
-                <span className="font-semibold text-db-primary">{chart.pts[hover].year}{!chart.pts[hover].actual && <span className="ml-1 text-micro text-amber-400">预测</span>}</span>
+                <span className="font-semibold text-db-primary">{chart.pts[hover].year}{!chart.pts[hover].actual && <span className="ml-1 text-micro text-amber-400">{t("roi.forecast")}</span>}</span>
               </div>
               <div className="space-y-px text-caption leading-3">
-                <div className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-infra-price" /><span className="w-14 text-db-tertiary">售价</span><span className="ml-auto font-mono text-db-primary">${chart.pts[hover].pricePerM}/M</span></div>
-                <div className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-infra-cost" /><span className="w-14 text-db-tertiary">成本</span><span className="ml-auto font-mono text-db-primary">${chart.pts[hover].costPerM}/M</span></div>
+                <div className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-infra-price" /><span className="w-14 text-db-tertiary">{t("roi.priceLabel")}</span><span className="ml-auto font-mono text-db-primary">${chart.pts[hover].pricePerM}/M</span></div>
+                <div className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-infra-cost" /><span className="w-14 text-db-tertiary">{t("roi.costLabel")}</span><span className="ml-auto font-mono text-db-primary">${chart.pts[hover].costPerM}/M</span></div>
                 <div className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-infra-roi" /><span className="w-14 text-db-tertiary">ROI</span><span className={`ml-auto font-mono ${chart.pts[hover].roiPct >= 0 ? "text-emerald-400" : "text-red-400"}`}>{chart.pts[hover].roiPct}%</span></div>
                 <div className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-infra-capex" /><span className="w-14 text-db-tertiary">CapEx</span><span className="ml-auto font-mono text-db-primary">${chart.pts[hover].capexB}B</span></div>
-                <div className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-infra-grid" /><span className="w-14 text-db-tertiary">电网</span><span className="ml-auto font-mono text-db-primary">{chart.pts[hover].grid}</span></div>
+                <div className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-infra-grid" /><span className="w-14 text-db-tertiary">{t("roi.grid")}</span><span className="ml-auto font-mono text-db-primary">{chart.pts[hover].grid}</span></div>
               </div>
             </div>
           )}
         </div>
         {/* 底部状态行 */}
         <div className="flex items-center justify-between pt-1 text-caption text-db-faint">
-          <span>{last ? `ROI ${last.roiPct}% · CapEx $${last.capexB}B · 售价/成本 ${last.pricePerM}/${last.costPerM}$/M` : "—"}</span>
-          <span>数据: SEC/OpenRouter/FRED · 预测=模型假设</span>
+          <span>{last ? t("roi.summary", { roi: last.roiPct, capex: last.capexB, price: last.pricePerM, cost: last.costPerM }) : "—"}</span>
+          <span>{t("roi.dataNote")}</span>
         </div>
       </div>
     </Panel>

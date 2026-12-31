@@ -2,6 +2,8 @@
  * TV 模式: Android TV 壳 App 通过 ?tv=1 启用; 也按 UA 自动识别常见电视/盒子。
  * 命中后 <html> 加 .tv class, 并启用遥控器方向键空间导航。
  */
+import { t } from "@/i18n";
+
 function detectTv(): boolean {
   const params = new URLSearchParams(window.location.search);
   if (params.get("tv") === "1") return true;
@@ -31,7 +33,7 @@ export function initTvMode() {
 /** 左下角调试角标: WebView 内核版本 + 前端构建时间 + 实时FPS/JS堆内存(定位电视卡顿瓶颈) */
 function showDebugBadge() {
   const ua = navigator.userAgent;
-  const engine = ua.match(/Chrome\/[\d.]+/)?.[0] ?? "非Chromium内核";
+  const engine = ua.match(/Chrome\/[\d.]+/)?.[0] ?? t("tv.engineFallback");
   const el = document.createElement("div");
   el.title = ua;
   el.style.cssText =
@@ -49,9 +51,9 @@ function showDebugBadge() {
     const fps = frames;
     frames = 0;
     const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
-    const memStr = mem ? ` · 内存 ${Math.round(mem.usedJSHeapSize / 1048576)}MB` : "";
+    const memStr = mem ? ` · ${t("tv.mem", { n: Math.round(mem.usedJSHeapSize / 1048576) })}` : "";
     const hub = (window as unknown as { __hubStatus?: { t: number; changed: boolean } }).__hubStatus;
-    const hubStr = hub ? ` · 报价 ${Math.round((Date.now() - hub.t) / 1000)}s前${hub.changed ? "(有变化)" : "(无变化)"}` : "";
-    el.textContent = `${engine} · 构建 ${__BUILD_TIME__} · ${fps}fps${memStr}${hubStr}`;
+    const hubStr = hub ? ` · ${t("tv.quotesAgo", { n: Math.round((Date.now() - hub.t) / 1000) })}${hub.changed ? t("tv.changed") : t("tv.unchanged")}` : "";
+    el.textContent = `${engine} · ${t("tv.build", { time: __BUILD_TIME__ })} · ${fps}fps${memStr}${hubStr}`;
   }, 1000);
 }

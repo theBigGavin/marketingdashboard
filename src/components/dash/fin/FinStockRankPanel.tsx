@@ -10,16 +10,19 @@ import { QuoteRow } from "../QuoteRow";
 import { TNUM, fmtYi, prefixCode } from "./utils";
 import { AsyncContent, TabBar } from "../SharedUI";
 import { SERIES, UP, DOWN } from "@/lib/colors";
+import { useI18n } from "@/i18n";
 
 type Tab = "profit" | "growth";
-const TABS: { key: Tab; label: string }[] = [
-  { key: "profit", label: "净利额" },
-  { key: "growth", label: "增速" },
+/** labelKey 而非 label: 文案在渲染处过 t()(语言态只在组件里) */
+const TABS: { key: Tab; labelKey: string }[] = [
+  { key: "profit", labelKey: "fin.stockRank.colProfit" },
+  { key: "growth", labelKey: "fin.stockRank.colGrowth" },
 ];
 
 /** 个股盈利榜 TOP20: 净利额 | 增速 双 Tab, 行内相对值底条, 点击载入公司 */
 export function FinStockRankPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
   const [tab, setTab] = useState<Tab>("profit");
+  const { t } = useI18n();
   const { select, period } = useFin();
   const { data, error, loading, retry } = useFinBoard(period);
 
@@ -38,18 +41,18 @@ export function FinStockRankPanel({ className = "", ...zoomProps }: { className?
     <Panel
       className={className}
       {...zoomProps}
-      title="个股盈利榜"
+      title={t("fin.stockRank.title")}
       icon={<BarChart3 size={14} />}
       accent={SERIES[1]}
       right={
         <div className="flex items-center gap-2 text-meta">
           <PeriodTabs />
           <span className="h-3 w-px bg-db-border" />
-          <TabBar tabs={TABS} active={tab} onChange={setTab} accent="cyan" />
+          <TabBar tabs={TABS.map((x) => ({ key: x.key, label: t(x.labelKey) }))} active={tab} onChange={setTab} accent="cyan" />
         </div>
       }
     >
-      <AsyncContent loading={loading} error={error} empty={rows.length === 0} emptyMessage="当前非财报密集披露期" onRetry={retry}>
+      <AsyncContent loading={loading} error={error} empty={rows.length === 0} emptyMessage={t("fin.stockRank.notBusy")} onRetry={retry}>
         <div className="h-full overflow-y-auto py-0.5">
           {rows.map((s, i) => (
             <RankRow key={s.code} s={s} rank={i + 1} tab={tab} maxV={maxV} onPick={() => select(prefixCode(s.code), s.name)} />
@@ -73,6 +76,7 @@ function RankRow({
   maxV: number;
   onPick: () => void;
 }) {
+  const { t } = useI18n();
   const barV = tab === "profit" ? Math.max(s.netProfit, 0) : Math.max(s.profitYoY, 0);
   const barColor = tab === "profit" ? UP : s.profitYoY >= 0 ? UP : DOWN;
   const loss = s.netProfit <= 0;
@@ -93,11 +97,11 @@ function RankRow({
           tab === "profit" ? (
             <>
               <span className="flex min-w-0 items-center gap-1">
-                <span className="shrink-0 text-caption text-db-faint">净利</span>
+                <span className="shrink-0 text-caption text-db-faint">{t("fin.company.netProfit")}</span>
                 <span className="truncate text-body font-semibold text-db-primary" style={TNUM}>{fmtYi(s.netProfit)}</span>
               </span>
               <span className="flex min-w-0 items-center gap-1">
-                <span className="shrink-0 text-caption text-db-faint">增速</span>
+                <span className="shrink-0 text-caption text-db-faint">{t("fin.stockRank.colGrowth")}</span>
                 <span className={`truncate text-body font-semibold ${s.profitYoY >= 0 ? "text-rose-400" : "text-emerald-400"}`} style={TNUM}>{fmtPct(s.profitYoY, 1)}</span>
               </span>
               <span className="flex min-w-0 items-center gap-1">
@@ -108,15 +112,15 @@ function RankRow({
           ) : (
             <>
               <span className="flex min-w-0 items-center gap-1">
-                <span className="shrink-0 text-caption text-db-faint">增速</span>
+                <span className="shrink-0 text-caption text-db-faint">{t("fin.stockRank.colGrowth")}</span>
                 <span className={`truncate text-body font-semibold ${s.profitYoY >= 0 ? "text-rose-400" : "text-emerald-400"}`} style={TNUM}>{fmtPct(s.profitYoY, 1)}</span>
               </span>
               <span className="flex min-w-0 items-center gap-1">
-                <span className="shrink-0 text-caption text-db-faint">净利</span>
+                <span className="shrink-0 text-caption text-db-faint">{t("fin.company.netProfit")}</span>
                 <span className="truncate text-body text-db-tertiary" style={TNUM}>{fmtYi(s.netProfit)}</span>
               </span>
               {loss ? (
-                <span className={`truncate text-body ${s.profitYoY > 0 ? "text-amber-400" : "text-emerald-400"}`}>{s.profitYoY > 0 ? "扭亏" : "亏损"}</span>
+                <span className={`truncate text-body ${s.profitYoY > 0 ? "text-amber-400" : "text-emerald-400"}`}>{s.profitYoY > 0 ? t("fin.stockRank.turnLoss") : t("fin.stockRank.loss")}</span>
               ) : (
                 <span className="flex min-w-0 items-center gap-1">
                   <span className="shrink-0 text-caption text-db-faint">ROE</span>

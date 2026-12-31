@@ -5,6 +5,8 @@ import { useOpenRouterUsage } from "@/lib/api";
 import type { OrUsageDay } from "@/lib/api";
 import { useElementSize } from "@/hooks/useElementSize";
 import { computeOrChart } from "./openrouter-chart-math";
+import { useI18n } from "@/i18n";
+import { labelOf } from "@/i18n/glossary";
 
 function fmtT(t: number): string {
   if (t >= 1e12) return (t / 1e12).toFixed(1) + "T";
@@ -50,6 +52,7 @@ function vendorColor(name: string): string {
 }
 
 function Chart({ allDays, days, mode, agg }: { allDays: OrUsageDay[]; days: OrUsageDay[]; mode: "vendor" | "country"; agg: "day" | "week" }) {
+  const { t } = useI18n();
   const { ref: boxRef, size } = useElementSize();
   const [hover, setHover] = useState<number | null>(null); // hover 数据点索引
   const [hoverLayer, setHoverLayer] = useState<string | null>(null); // hover 面积层名
@@ -57,7 +60,7 @@ function Chart({ allDays, days, mode, agg }: { allDays: OrUsageDay[]; days: OrUs
 
   const chart = useMemo(() => computeOrChart(allDays, days, mode, size), [allDays, days, mode, size]);
 
-  if (!chart) return <div className="flex h-full items-center justify-center text-body text-db-faint">暂无数据</div>;
+  if (!chart) return <div className="flex h-full items-center justify-center text-body text-db-faint">{t("common.noData")}</div>;
 
   return (
     <div ref={boxRef} className="relative flex h-full min-h-0 w-full flex-col">
@@ -65,7 +68,7 @@ function Chart({ allDays, days, mode, agg }: { allDays: OrUsageDay[]; days: OrUs
         {chart.areas.map((a) => (
           <span key={a.name} className="flex items-center gap-1">
             <span className="inline-block h-2 w-2 rounded-full" style={{ background: vendorColor(a.name) }} />
-            {a.name}
+            {labelOf(a.name)}
           </span>
         ))}
       </div>
@@ -74,9 +77,9 @@ function Chart({ allDays, days, mode, agg }: { allDays: OrUsageDay[]; days: OrUs
         <span className={chart.chg >= 0 ? "text-emerald-400" : "text-red-400"}>
           {chart.chg >= 0 ? "↑" : "↓"} {chart.chgPct > 0.01 || chart.chgPct < -0.01 ? `${chart.chgPct > 0 ? "+" : ""}${chart.chgPct.toFixed(1)}%` : "0%"}
         </span>
-        <span className="text-db-muted">{agg === "week" ? "周均" : "日均"} {fmtT(Math.round(chart.avg))}</span>
-        <span className="text-db-muted">{agg === "week" ? "周增速" : "日增速"} {chart.dailyRate > 0.001 ? `+${chart.dailyRate.toFixed(2)}%` : `${chart.dailyRate.toFixed(2)}%`}</span>
-        <span className="text-db-muted">近{agg === "week" ? "4周" : "7日"} {fmtT(Math.round(chart.avg7))}/{agg === "week" ? "周" : "日"}</span>
+        <span className="text-db-muted">{agg === "week" ? t("openrouter.weeklyAvg") : t("openrouter.dailyAvg")} {fmtT(Math.round(chart.avg))}</span>
+        <span className="text-db-muted">{agg === "week" ? t("openrouter.weeklyGrowth") : t("openrouter.dailyGrowth")} {chart.dailyRate > 0.001 ? `+${chart.dailyRate.toFixed(2)}%` : `${chart.dailyRate.toFixed(2)}%`}</span>
+        <span className="text-db-muted">{t("openrouter.recent", { w: agg === "week" ? t("openrouter.window4w") : t("openrouter.window7d"), v: fmtT(Math.round(chart.avg7)), d: agg === "week" ? t("openrouter.weekly") : t("openrouter.daily") })}</span>
       </div>
       <svg
         ref={svgRef}
@@ -151,7 +154,7 @@ function Chart({ allDays, days, mode, agg }: { allDays: OrUsageDay[]; days: OrUs
               return (
                 <div key={v} className="flex items-center gap-1.5 text-caption leading-3">
                   <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: vendorColor(v) }} />
-                  <span className="w-14 shrink-0 truncate text-db-tertiary">{v}</span>
+                  <span className="w-14 shrink-0 truncate text-db-tertiary">{labelOf(v)}</span>
                   <span className="ml-auto font-mono text-db-primary">{fmtT(val)}</span>
                   <span className="w-9 text-right font-mono text-db-muted">{pct.toFixed(1)}%</span>
                 </div>
@@ -195,6 +198,7 @@ export function OpenRouterPanel({ className, panelId, isZoomed, onToggleZoom }: 
   const [range, setRange] = useState<"7d" | "14d" | "30d" | "60d" | "180d" | "1y">("30d");
   const [mode, setMode] = useState<"vendor" | "country">("vendor");
   const [agg, setAgg] = useState<"day" | "week">("day");
+  const { t } = useI18n();
   const { data, loading, error } = useOpenRouterUsage();
 
   const sliced = useMemo(() => {
@@ -206,7 +210,7 @@ export function OpenRouterPanel({ className, panelId, isZoomed, onToggleZoom }: 
 
   return (
     <Panel
-      title="公有云 Token 消耗"
+      title={t("openrouter.title")}
       icon={<Cpu size={14} />}
       accent="#a78bfa"
       className={className}
@@ -216,12 +220,12 @@ export function OpenRouterPanel({ className, panelId, isZoomed, onToggleZoom }: 
       right={
         <div className="flex gap-1">
           <div className="mr-1 flex gap-0.5 rounded border border-db-border/60 p-0.5 text-meta">
-            <button onClick={() => setAgg("day")} className={`rounded px-1.5 py-0.5 transition-colors ${agg === "day" ? "bg-violet-500/20 text-violet-300" : "text-db-muted hover:text-db-secondary"}`}>日</button>
-            <button onClick={() => { setAgg("week"); if (range === "7d" || range === "14d") setRange("30d"); }} className={`rounded px-1.5 py-0.5 transition-colors ${agg === "week" ? "bg-violet-500/20 text-violet-300" : "text-db-muted hover:text-db-secondary"}`}>周</button>
+            <button onClick={() => setAgg("day")} className={`rounded px-1.5 py-0.5 transition-colors ${agg === "day" ? "bg-violet-500/20 text-violet-300" : "text-db-muted hover:text-db-secondary"}`}>{t("openrouter.daily")}</button>
+            <button onClick={() => { setAgg("week"); if (range === "7d" || range === "14d") setRange("30d"); }} className={`rounded px-1.5 py-0.5 transition-colors ${agg === "week" ? "bg-violet-500/20 text-violet-300" : "text-db-muted hover:text-db-secondary"}`}>{t("openrouter.weekly")}</button>
           </div>
           <div className="mr-1 flex gap-0.5 rounded border border-db-border/60 p-0.5 text-meta">
-            <button onClick={() => setMode("vendor")} className={`rounded px-1.5 py-0.5 transition-colors ${mode === "vendor" ? "bg-violet-500/20 text-violet-300" : "text-db-muted hover:text-db-secondary"}`}>厂商</button>
-            <button onClick={() => setMode("country")} className={`rounded px-1.5 py-0.5 transition-colors ${mode === "country" ? "bg-violet-500/20 text-violet-300" : "text-db-muted hover:text-db-secondary"}`}>中美</button>
+            <button onClick={() => setMode("vendor")} className={`rounded px-1.5 py-0.5 transition-colors ${mode === "vendor" ? "bg-violet-500/20 text-violet-300" : "text-db-muted hover:text-db-secondary"}`}>{t("openrouter.vendor")}</button>
+            <button onClick={() => setMode("country")} className={`rounded px-1.5 py-0.5 transition-colors ${mode === "country" ? "bg-violet-500/20 text-violet-300" : "text-db-muted hover:text-db-secondary"}`}>{t("openrouter.china")}</button>
           </div>
           {(["7d", "14d", "30d", "60d", "180d", "1y"] as const).map((r) => {
             const off = agg === "week" && (r === "7d" || r === "14d");
@@ -234,17 +238,17 @@ export function OpenRouterPanel({ className, panelId, isZoomed, onToggleZoom }: 
     >
       <div className="flex h-full flex-col p-2 pt-1">
         {loading ? (
-          <div className="flex h-full items-center justify-center text-body text-db-faint">加载中…</div>
+          <div className="flex h-full items-center justify-center text-body text-db-faint">{t("common.loadingShort")}</div>
         ) : error ? (
-          <div className="flex h-full items-center justify-center text-body text-red-400">数据异常: {error}</div>
+          <div className="flex h-full items-center justify-center text-body text-red-400">{t("common.dataError", { error })}</div>
         ) : (
           <div className="min-h-0 flex-1">
             <Chart allDays={data || []} days={sliced} mode={mode} agg={agg} />
           </div>
         )}
         <div className="flex items-center justify-between pt-1 text-caption text-db-faint">
-          <span>数据: OpenRouter Rankings API</span>
-          <span>日更新</span>
+          <span>{t("openrouter.dataNote")}</span>
+          <span>{t("openrouter.dailyUpdate")}</span>
         </div>
       </div>
     </Panel>

@@ -8,6 +8,7 @@ import { usePolling } from "@/hooks/usePolling";
 import { isTv } from "@/lib/tv";
 import { TNUM, clsChg, bgChg, fmtPrice, fmtPct, fmtYuan } from "@/lib/format";
 import { RANK_GOLD, RANK_SILVER, RANK_BRONZE, CROSSHAIR } from "@/lib/colors";
+import { useI18n } from "@/i18n";
 import type { QuoteRowProps } from "./QuoteRowTypes";
 
 const COMPACT_WIDTH = 400;
@@ -91,6 +92,8 @@ function Stat({ label, value, valueCls = "text-db-secondary" }: { label?: string
 
 /* ================= 变体 1: compact 单行(商品/现货) ================= */
 function CompactRow({ basis, Tag, rootRef, onClick, className, active, accent, badge, name, subtitle, sp, sparkData, p, pct }: CompactRowProps) {
+  // 各变体行自行订阅语言: 切换时行内列名重渲染(外层 memo 的 QuoteRow 不必整体重渲染)
+  const { t } = useI18n();
   if (basis) {
     return (
       <Tag
@@ -108,19 +111,19 @@ function CompactRow({ basis, Tag, rootRef, onClick, className, active, accent, b
           )}
         </div>
         <span className="col-start-3 row-start-1 flex min-w-0 items-center gap-1 leading-none">
-          <span className="shrink-0 text-caption text-db-faint">现货</span>
+          <span className="shrink-0 text-caption text-db-faint">{t("quote.spot")}</span>
           <span className="truncate text-body font-semibold text-db-primary" style={TNUM}>{fmtPrice(basis.spot)}</span>
         </span>
         <span className="col-start-3 row-start-2 flex min-w-0 items-center gap-1 leading-none">
-          <span className="shrink-0 text-caption text-db-faint">期货</span>
+          <span className="shrink-0 text-caption text-db-faint">{t("quote.futures")}</span>
           <span className="truncate text-body text-db-tertiary" style={TNUM}>{fmtPrice(basis.futures)}</span>
         </span>
         <span className="col-start-4 row-start-1 flex min-w-0 items-center gap-1 leading-none">
-          <span className="shrink-0 text-caption text-db-faint">基差</span>
+          <span className="shrink-0 text-caption text-db-faint">{t("quote.basis")}</span>
           <span className={`truncate text-body font-semibold ${clsChg(basis.basis)}`} style={TNUM}>{basis.basis > 0 ? "+" : ""}{fmtPrice(basis.basis)}</span>
         </span>
         <span className="col-start-4 row-start-2 flex min-w-0 items-center gap-1 leading-none">
-          <span className="shrink-0 text-caption text-db-faint">基差率</span>
+          <span className="shrink-0 text-caption text-db-faint">{t("quote.basisPct")}</span>
           <span className={`rounded px-0.5 text-body font-semibold ${bgChg(basis.basisPct)}`} style={TNUM}>{fmtPct(basis.basisPct)}</span>
         </span>
       </Tag>
@@ -212,6 +215,7 @@ function IndexRow({ Tag, rootRef, onClick, className, active, badge, name, subti
 
 /* ================= 变体 3: plain + 财务列(extraCols/leadingCols/sparkExtra) ================= */
 function FinanceRow({ Tag, rootRef, onClick, className, active, accent, rank, badge, leadingCols, extraCols, sparkExtra, onRemove, name, subtitle, sp, sparkData, p, pc }: FinanceRowProps) {
+  const { t } = useI18n();
   const prefix = (rank != null ? "auto " : "") + (badge ? "auto " : "");
   const lead = leadingCols ? leadingCols.map((c) => `${c.w}px`).join(" ") + " " : "";
   const cols = `${prefix}${lead}72px minmax(0,1fr) 60px ${extraCols ? extraCols.map((c) => `${c.w}px`).join(" ") : ""}${onRemove ? " auto" : ""}`;
@@ -251,7 +255,7 @@ function FinanceRow({ Tag, rootRef, onClick, className, active, accent, rank, ba
             <span className="text-meta text-db-faint">——</span>
           )}
         </div>
-        <Stat label="价" value={p != null ? fmtPrice(p) : "—"} valueCls={`font-semibold ${p != null ? clsChg(p) : "text-db-faint"}`} />
+        <Stat label={t("quote.price")} value={p != null ? fmtPrice(p) : "—"} valueCls={`font-semibold ${p != null ? clsChg(p) : "text-db-faint"}`} />
         {extraCols?.map((c, i) => (
           <div key={i} className="flex min-w-0 items-center justify-end gap-1 overflow-hidden whitespace-nowrap leading-none">
             {c.top ?? <span />}
@@ -263,7 +267,7 @@ function FinanceRow({ Tag, rootRef, onClick, className, active, accent, rank, ba
           </div>
         ))}
         <div className="flex h-[16px] min-w-0 items-center justify-between gap-1.5 self-center">{sparkExtra}</div>
-        <Stat label="幅" value={pc != null ? fmtPct(pc, 2) : ""} valueCls={`font-semibold ${pc != null ? clsChg(pc) : "text-db-faint"}`} />
+        <Stat label={t("quote.pct")} value={pc != null ? fmtPct(pc, 2) : ""} valueCls={`font-semibold ${pc != null ? clsChg(pc) : "text-db-faint"}`} />
         {extraCols?.map((c, i) => (
           <div key={i} className="flex min-w-0 items-center justify-end gap-1 overflow-hidden whitespace-nowrap leading-none">
             {c.bottom ?? <span />}
@@ -271,7 +275,7 @@ function FinanceRow({ Tag, rootRef, onClick, className, active, accent, rank, ba
         ))}
         {onRemove && (
           <div className="row-span-2 self-center">
-            <button onClick={(e) => { e.stopPropagation(); onRemove(); }} className="text-meta leading-none text-db-faint opacity-0 transition-opacity hover:text-rose-400 group-hover:opacity-100" title="移除">×</button>
+            <button onClick={(e) => { e.stopPropagation(); onRemove(); }} className="text-meta leading-none text-db-faint opacity-0 transition-opacity hover:text-rose-400 group-hover:opacity-100" title={t("quote.remove")}>×</button>
           </div>
         )}
       </div>
@@ -281,6 +285,7 @@ function FinanceRow({ Tag, rootRef, onClick, className, active, accent, rank, ba
 
 /* ================= 变体 4: plain/card 双行 Grid(个股/商品) ================= */
 function PlainGridRow({ variant, Tag, rootRef, onClick, active, accent, rank, badge, onRemove, name, subtitle, sp, sparkData, p, pc, amount, turnover, fl, compact, ratioBar, tag, bd, boards }: PlainGridRowProps) {
+  const { t } = useI18n();
   const hasFlow = Boolean(fl);
   const hasAmount = Boolean(amount);
   const hasTurnover = Boolean(turnover);
@@ -346,17 +351,17 @@ function PlainGridRow({ variant, Tag, rootRef, onClick, active, accent, rank, ba
           )}
         </div>
         {hasFlow || hasAmount ? (
-          hasAmount ? <Stat label="额" value={amount} /> : <div />
+          hasAmount ? <Stat label={t("quote.amount")} value={amount} /> : <div />
         ) : null}
         {hasFlow || hasAmount || hasTurnover ? (
-          <Stat label="价" value={p != null ? fmtPrice(p) : "—"} />
+          <Stat label={t("quote.price")} value={p != null ? fmtPrice(p) : "—"} />
         ) : null}
         {onRemove && (
           <div className="row-span-2 self-center">
             <button
               onClick={(e) => { e.stopPropagation(); onRemove(); }}
               className="text-meta leading-none text-db-faint opacity-0 transition-opacity hover:text-rose-400 group-hover:opacity-100"
-              title="移除"
+              title={t("quote.remove")}
             >
               ×
             </button>
@@ -364,28 +369,28 @@ function PlainGridRow({ variant, Tag, rootRef, onClick, active, accent, rank, ba
         )}
         {hasFlow ? (
           <>
-            <Stat label={compact ? "净" : "主力净额"} value={fl ? fmtYuan(fl.netIn) : "—"} valueCls={`font-semibold ${fl ? clsChg(fl.netIn) : "text-db-faint"}`} />
+            <Stat label={compact ? t("quote.net") : t("quote.mainNet")} value={fl ? fmtYuan(fl.netIn) : "—"} valueCls={`font-semibold ${fl ? clsChg(fl.netIn) : "text-db-faint"}`} />
             <div className="flex min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap leading-none">
-              <span className="shrink-0 text-caption text-db-faint">{compact ? "占" : "净占比"}</span>
+              <span className="shrink-0 text-caption text-db-faint">{compact ? t("quote.netPct") : t("quote.netShare")}</span>
               <span className="h-1 min-w-0 flex-1 self-center rounded-full bg-db-subtle">
                 <span className={`block h-1 rounded-full ${fl && fl.netRatio < 0 ? "bg-emerald-400/80" : "bg-rose-400/80"}`} style={{ width: `${ratioBar}%` }} />
               </span>
               <span className={`truncate text-body ${fl ? clsChg(fl.netRatio) : "text-db-faint"}`} style={TNUM}>{fl ? `${fl.netRatio.toFixed(1)}%` : "—"}</span>
             </div>
-            {hasTurnover ? <Stat label="换" value={turnover} /> : <div />}
-            <Stat label="幅" value={pc != null ? fmtPct(pc, variant === "card" ? 1 : 2) : ""} valueCls={`font-semibold ${pc != null ? clsChg(pc) : "text-db-faint"}`} />
+            {hasTurnover ? <Stat label={t("quote.turnover")} value={turnover} /> : <div />}
+            <Stat label={t("quote.pct")} value={pc != null ? fmtPct(pc, variant === "card" ? 1 : 2) : ""} valueCls={`font-semibold ${pc != null ? clsChg(pc) : "text-db-faint"}`} />
           </>
         ) : hasAmount || hasTurnover ? (
           <>
             <div />
-            {hasTurnover ? <Stat label="换" value={turnover} /> : <div />}
-            <Stat label="幅" value={pc != null ? fmtPct(pc, variant === "card" ? 1 : 2) : ""} valueCls={`font-semibold ${pc != null ? clsChg(pc) : "text-db-faint"}`} />
+            {hasTurnover ? <Stat label={t("quote.turnover")} value={turnover} /> : <div />}
+            <Stat label={t("quote.pct")} value={pc != null ? fmtPct(pc, variant === "card" ? 1 : 2) : ""} valueCls={`font-semibold ${pc != null ? clsChg(pc) : "text-db-faint"}`} />
           </>
         ) : (
           <>
             <div />
-            <Stat label="价" value={p != null ? fmtPrice(p) : "—"} />
-            <Stat label="幅" value={pc != null ? fmtPct(pc, 1) : ""} valueCls={`font-semibold ${pc != null ? clsChg(pc) : "text-db-faint"}`} />
+            <Stat label={t("quote.price")} value={p != null ? fmtPrice(p) : "—"} />
+            <Stat label={t("quote.pct")} value={pc != null ? fmtPct(pc, 1) : ""} valueCls={`font-semibold ${pc != null ? clsChg(pc) : "text-db-faint"}`} />
           </>
         )}
       </div>

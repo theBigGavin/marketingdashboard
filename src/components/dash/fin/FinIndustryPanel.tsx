@@ -9,6 +9,8 @@ import { TNUM, fmtYi } from "./utils";
 import { useElementSize } from "@/hooks/useElementSize";
 import { AsyncContent, TabBar } from "../SharedUI";
 import { GRID, AXIS, FLAT, SERIES, UP, DOWN } from "@/lib/colors";
+import { fmtUnit } from "@/lib/format";
+import { useI18n } from "@/i18n";
 
 const NAME_W = 64; // 行业名列宽
 const LABEL_W = 92; // 条右端双值预留
@@ -90,6 +92,7 @@ function layoutTreemap(items: TMItem[], X: number, Y: number, W: number, H: numb
 export function FinIndustryPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
   const { period } = useFin();
   const { data, error, loading, retry } = useFinBoard(period);
+  const { t } = useI18n();
   const [hover, setHover] = useState(-1);
   const [mode, setMode] = useState<"bar" | "tree">("tree");
 
@@ -125,7 +128,7 @@ export function FinIndustryPanel({ className = "", ...zoomProps }: { className?:
     <Panel
       className={className}
       {...zoomProps}
-      title="行业盈利榜"
+      title={t("fin.industry.title")}
       icon={<Building2 size={14} />}
       accent={SERIES[3]}
       right={
@@ -134,7 +137,7 @@ export function FinIndustryPanel({ className = "", ...zoomProps }: { className?:
             <PeriodTabs />
             <span className="h-3 w-px bg-db-border" />
             <TabBar
-              tabs={[{ key: "bar" as const, label: "条形" }, { key: "tree" as const, label: "树状" }]}
+              tabs={[{ key: "bar" as const, label: t("fin.industry.viewBar") }, { key: "tree" as const, label: t("fin.industry.viewTree") }]}
               active={mode}
               onChange={setMode}
               accent="cyan"
@@ -142,14 +145,14 @@ export function FinIndustryPanel({ className = "", ...zoomProps }: { className?:
             />
             {data?.disclosed != null && (
               <span className="text-caption text-db-muted" style={TNUM}>
-                已披露{data.disclosed}家
+                {t("fin.industry.disclosed", { n: data.disclosed })}
               </span>
             )}
           </div>
         )
       }
     >
-      <AsyncContent loading={loading} error={error} empty={empty} emptyMessage="当前非财报密集披露期" onRetry={retry} skeletonRows={12}>
+      <AsyncContent loading={loading} error={error} empty={empty} emptyMessage={t("fin.industry.notBusy")} onRetry={retry} skeletonRows={12}>
         <div ref={boxRef} className="h-full min-h-0">
           {tree && (
             <svg width={tree.W} height={tree.H} className="block">
@@ -219,7 +222,7 @@ export function FinIndustryPanel({ className = "", ...zoomProps }: { className?:
                 <g key={v}>
                   <line x1={chart.X(v)} y1={4} x2={chart.X(v)} y2={chart.H - AXIS_H} stroke={GRID} strokeWidth={1} />
                   <text x={chart.X(v)} y={chart.H - 5} fontSize={8} fill={AXIS} textAnchor="middle" style={TNUM}>
-                    {(v / 1e8).toLocaleString("zh-CN", { maximumFractionDigits: 0 })}亿
+                    {fmtUnit(v / 1e8, 0, "亿", true)}
                   </text>
                 </g>
               ))}

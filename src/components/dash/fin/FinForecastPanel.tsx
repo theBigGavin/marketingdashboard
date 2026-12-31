@@ -4,17 +4,19 @@ import { Panel, type PanelZoomProps } from "../Panel";
 import { usePolling } from "@/hooks/usePolling";
 import { api, type FinForecastItem } from "@/lib/api";
 import { POLL } from "@/lib/intervals";
-import { TNUM, fmtYi, forecastTone } from "./utils";
+import { TNUM, fmtYi, forecastTone, forecastTypeLabel } from "./utils";
 import { QuoteRow } from "../QuoteRow";
 import { ToneChip } from "../SharedUI";
 import { useFin } from "./FinContext";
 import { AsyncContent } from "../SharedUI";
 import { clsChg, fmtPct } from "@/lib/format";
 import { prefixCode } from "./utils";
+import { useI18n } from "@/i18n";
 
 /** 明细行: 名称+代码 | 报价 | 分时 | [日期 类型徽标 净利区间 同比] — 统一 QuoteRow */
 function Row({ it }: { it: FinForecastItem }) {
   const { select } = useFin();
+  const { t } = useI18n();
   const tone = forecastTone(it.type);
   const mid = (it.yoyLow + it.yoyHigh) / 2;
   const yoyCls = clsChg(mid);
@@ -30,11 +32,11 @@ function Row({ it }: { it: FinForecastItem }) {
       sparkExtra={
         <>
           <span className="flex min-w-0 items-center gap-1">
-            <span className="shrink-0 text-caption text-db-faint">净利</span>
+            <span className="shrink-0 text-caption text-db-faint">{t("fin.forecast.netProfit")}</span>
             <span className="truncate text-body text-db-secondary" style={TNUM}>{fmtYi(it.profitLow)}~{fmtYi(it.profitHigh)}</span>
           </span>
           <span className="flex min-w-0 items-center gap-1">
-            <span className="shrink-0 text-caption text-db-faint">同比</span>
+            <span className="shrink-0 text-caption text-db-faint">{t("fin.forecast.yoy")}</span>
             <span className={`truncate text-body ${yoyCls}`} style={TNUM}>{fmtPct(it.yoyLow, 1)}~{fmtPct(it.yoyHigh, 1)}</span>
           </span>
         </>
@@ -45,7 +47,7 @@ function Row({ it }: { it: FinForecastItem }) {
           top: <span className="text-caption text-db-muted" style={TNUM}>{it.date.slice(5)}</span>,
           bottom: (
             <ToneChip tone={tone === "good" ? "rose" : tone === "bad" ? "emerald" : "slate"} dot={it.type === "首亏"}>
-              {it.type}
+              {forecastTypeLabel(it.type)}
             </ToneChip>
           ),
           w: 40,
@@ -59,6 +61,7 @@ function Row({ it }: { it: FinForecastItem }) {
 export function FinForecastPanel({ className = "", ...zoomProps }: { className?: string } & PanelZoomProps) {
   const [retry, setRetry] = useState(0);
   const { period } = useFin();
+  const { t } = useI18n();
   const { data, error, loading } = usePolling(() => api.financeForecast(period), POLL.FIN, [retry, period]);
 
   const stats = data?.stats;
@@ -69,21 +72,21 @@ export function FinForecastPanel({ className = "", ...zoomProps }: { className?:
     <Panel
       className={className}
       {...zoomProps}
-      title="业绩预告"
+      title={t("fin.forecast.title")}
       icon={<Zap size={14} />}
       accent="#fbbf24"
       right={
         stats &&
         hasItems && (
           <div className="flex items-center gap-2 text-meta" style={TNUM}>
-            <span className="text-rose-400">预喜 {stats.good}▲</span>
-            <span className="text-emerald-400">预悲 {stats.bad}▼</span>
-            <span className="text-db-muted">未定 {stats.neutral}</span>
+            <span className="text-rose-400">{t("fin.forecast.good")} {stats.good}▲</span>
+            <span className="text-emerald-400">{t("fin.forecast.bad")} {stats.bad}▼</span>
+            <span className="text-db-muted">{t("fin.forecast.neutral")} {stats.neutral}</span>
           </div>
         )
       }
     >
-      <AsyncContent loading={loading} error={error} empty={!data || !hasItems} emptyMessage="当前非业绩预告密集披露期" onRetry={() => setRetry((r) => r + 1)}>
+      <AsyncContent loading={loading} error={error} empty={!data || !hasItems} emptyMessage={t("fin.forecast.notBusy")} onRetry={() => setRetry((r) => r + 1)}>
         {data && hasItems && <div className="flex h-full min-h-0 flex-col">
           {/* 3px 贴头堆叠条: 预喜 rose / 预悲 emerald / 未定 slate */}
           <div className="flex h-[3px] w-full shrink-0">
